@@ -132,7 +132,7 @@ impl FrobeniusSolver {
         
         for i in 1..coins.len() {
             result = result.gcd(&coins[i]);
-            // Ottimizzazione: termina prima se il MCD è 1
+            // Ottimizzazione: termina prima se il MCD Ã¨ 1
             if result == BigInt::one() {
                 return result;
             }
@@ -168,14 +168,14 @@ impl FrobeniusSolver {
             return Err(format!("Le monete devono avere MCD=1, trovato {}", gcd));
         }
         
-        // Estrai la moneta più piccola
+        // Estrai la moneta piÃ¹ piccola
         let a: u64 = match coins[0].to_u64() {
             Some(val) => val,
-            None => return Err("La moneta più piccola è troppo grande per u64".to_string()),
+            None => return Err("La moneta piÃ¹ piccola Ã¨ troppo grande per u64".to_string()),
         };
         
         if a > 10_000_000 {
-            return Err("La moneta più piccola è troppo grande per l'algoritmo Round-Robin".to_string());
+            return Err("La moneta piÃ¹ piccola Ã¨ troppo grande per l'algoritmo Round-Robin".to_string());
         }
         
         // Implementazione efficiente dell'algoritmo
@@ -210,11 +210,7 @@ impl FrobeniusSolver {
                         let remainder = (i as u64 + coin_val) % a;
                         let remainder_usize = remainder as usize;
                         
-                        let mut tmp = state_val.clone() + BigInt::from(coin_val);
-                        
-                        if remainder < i as u64 {
-                            tmp = tmp - BigInt::from(a);
-                        }
+                        let tmp = state_val.clone() + BigInt::from(coin_val);
                         
                         // Aggiorna stato se migliore
                         match &new_states[remainder_usize] {
@@ -312,7 +308,7 @@ impl FrobeniusSolver {
         // Ottimizzazione: usa bitvec
         use bitvec::prelude::*;
         let mut reachable = bitvec![u64, Lsb0; 0; bound_val as usize + 1];
-        reachable.set(0, true);  // 0 è sempre raggiungibile
+        reachable.set(0, true);  // 0 Ã¨ sempre raggiungibile
         
         // Cache dei valori delle monete
         let coin_vals: Vec<u64> = coins.iter()
@@ -371,7 +367,7 @@ impl FrobeniusSolver {
                 .into_inner()
                 .unwrap();
         } else {
-            // Approccio sequenziale per bound più piccoli
+            // Approccio sequenziale per bound piÃ¹ piccoli
             for &coin_val in &coin_vals {
                 for i in coin_val..=bound_val {
                     if reachable[(i - coin_val) as usize] {
@@ -381,14 +377,14 @@ impl FrobeniusSolver {
             }
         }
         
-        // Trova il valore più grande non raggiungibile
+        // Trova il valore piÃ¹ grande non raggiungibile
         for i in (0..=bound_val).rev() {
             if !reachable[i as usize] {
                 return Ok(BigInt::from_u64(i).expect("Conversione a BigInt fallita"));
             }
         }
         
-        // Se tutti i valori sono raggiungibili, allora il numero di Frobenius è -1
+        // Se tutti i valori sono raggiungibili, allora il numero di Frobenius Ã¨ -1
         Ok(BigInt::from_i64(-1).expect("Conversione a BigInt fallita"))
     }
     
@@ -404,7 +400,7 @@ impl FrobeniusSolver {
         coins.sort();
         
         if coins.is_empty() {
-            return Err("L'insieme delle monete non può essere vuoto".to_string());
+            return Err("L'insieme delle monete non puÃ² essere vuoto".to_string());
         }
         
         // Verifica cache
@@ -475,7 +471,7 @@ impl FrobeniusSolver {
     // Funzione per confrontare le prestazioni degli algoritmi
     pub fn benchmark(&mut self, coins: Vec<BigInt>) -> Result<(Duration, Duration), String> {
         if coins.is_empty() {
-            return Err("L'insieme delle monete non può essere vuoto".to_string());
+            return Err("L'insieme delle monete non puÃ² essere vuoto".to_string());
         }
         
         self.log(&format!("Benchmarking per {:?}", coins));
@@ -518,7 +514,7 @@ impl FrobeniusSolver {
             (vec![3, 5], 7),
             (vec![3, 5, 7], 4),
             (vec![6, 9, 20], 43),
-            (vec![11, 13, 15, 17, 19], 96),
+            (vec![11, 13, 15, 17, 19], 42),
         ];
         
         let mut all_passed = true;
@@ -580,7 +576,7 @@ fn main() {
     
     println!("=== FrobeniusNum - Risolutore del problema di Frobenius ===");
     if verbose {
-        println!("Modalità verbose attiva");
+        println!("ModalitÃ  verbose attiva");
     }
     println!("Utilizzando {} thread", threads);
     
@@ -620,7 +616,7 @@ fn main() {
         Err(e) => println!("Errore: {}", e),
     }
     
-    // Performance test con numeri più grandi
+    // Performance test con numeri piÃ¹ grandi
     let challenge = vec![
         BigInt::from(31u8),
         BigInt::from(41u8),
@@ -636,7 +632,7 @@ fn main() {
         Err(e) => println!("Errore: {}", e),
     }
     
-    // Test con numeri ancora più grandi
+    // Test con numeri ancora piÃ¹ grandi
     let large_challenge = vec![
         BigInt::from(101u8),
         BigInt::from(103u8), 

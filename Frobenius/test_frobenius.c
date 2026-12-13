@@ -15,18 +15,10 @@
 #include <stdbool.h>
 #include <string.h>
 
-/* Definizioni di tipi standard */
-typedef int32_t FrobInt32_t;
-typedef uint32_t FrobUint32_t;
-typedef uint64_t FrobUint64_t;
-
-/* Prototipi delle funzioni da testare (duplicate dal file principale) */
-FrobUint32_t gcd(FrobUint32_t a, FrobUint32_t b);
-FrobInt32_t frobenius_n2(FrobUint32_t a, FrobUint32_t b);
-FrobInt32_t frobenius_round_robin(FrobUint32_t coins[], FrobUint32_t num_coins);
 
 /* Implementazione delle funzioni da testare */
-#include "../Frobenius.c"
+#define FROBENIUS_NO_MAIN
+#include "Frobenius.c"
 
 /**
  * Struttura per un caso di test
@@ -46,13 +38,13 @@ int run_tests(void) {
     TestCase test_cases[] = {
         /* Casi con due monete - formula chiusa */
         {{3, 5}, 2, 7, "Caso base n=2: [3,5]"},
-        {{7, 11}, 2, 60, "Caso n=2 valori medi: [7,11]"},
-        {{17, 19}, 2, 305, "Caso n=2 valori grandi: [17,19]"},
+        {{7, 11}, 2, 59, "Caso n=2 valori medi: [7,11]"},
+        {{17, 19}, 2, 287, "Caso n=2 valori grandi: [17,19]"},
         
         /* Casi con tre monete - Round-Robin */
         {{3, 5, 7}, 3, 4, "Caso base n=3: [3,5,7]"},
         {{6, 9, 20}, 3, 43, "Problema McNugget: [6,9,20]"},
-        {{11, 13, 15}, 3, 37, "Caso tre monete medie: [11,13,15]"}
+        {{11, 13, 15}, 3, 64, "Caso tre monete medie: [11,13,15]"}
     };
     
     int num_tests = sizeof(test_cases) / sizeof(TestCase);

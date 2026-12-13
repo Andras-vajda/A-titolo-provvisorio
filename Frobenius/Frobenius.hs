@@ -347,8 +347,7 @@ frobeniusRoundRobin coins
           where
             updateState acc r v =
                 let r' = fromIntegral $ (fromIntegral r + fromIntegral coin) `mod` fromIntegral modulo
-                    adjustment = if r' < r then modulo else 0
-                    v' = v + coin - adjustment
+                    v' = v + coin
                 in Map.insertWith min r' v' acc
 
 {-|
@@ -723,14 +722,14 @@ testKnownCases = do
     testCase [3, 5] 7
     testCase [3, 5, 7] 4
     testCase [6, 9, 20] 43
-    testCase [11, 13, 15, 17, 19] 96
+    testCase [11, 13, 15, 17, 19] 42
   where
     testCase coins expected = do
         let result = frobenius coins
         putStr $ "g" ++ show coins ++ " = " ++ show result
         if result == expected
-            then putStrLn "  ? OK"
-            else putStrLn $ "  ? ERRORE (atteso: " ++ show expected ++ ")"
+            then putStrLn "  [OK]"
+            else putStrLn $ "  [ERRORE] (atteso: " ++ show expected ++ ")"
 
 {-|
 Funzione ausiliaria 'timeIt' che misura il tempo di esecuzione di

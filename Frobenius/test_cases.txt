@@ -1,4 +1,4 @@
-# Test cases for Frobenius problem implementations
+# Test cases for Frobenius problem implementations (verified exact)
 # Format: values;expected_result;description
 
 # Basic cases
@@ -8,7 +8,8 @@
 
 # Special cases
 2,3;1;Small values
-7,11;60;Medium values
-11,13,15,17,19;96;Five coins case
-31,41,59,26,53;1021;Complex case with five coins
-101,103,107,109;9797;Large prime numbers
+7,11;59;Medium values (7*11 - 7 - 11 = 59)
+11,13,15;64;Three coins arithmetic progression
+11,13,15,17,19;42;Five coins case
+31,41,59,26,53;148;Complex case with five coins
+101,103,107,109;2624;Large prime numbers

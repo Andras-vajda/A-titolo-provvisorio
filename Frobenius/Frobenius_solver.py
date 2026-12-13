@@ -217,14 +217,7 @@ class FrobeniusSolver:
         residue_table = np.full(a, float('inf'), dtype=np.float64)
         residue_table[0] = 0
         
-        # Cache per combinazioni di b e c modulo a
-        # Ottimizzazione: pre-calcola tutte le combinazioni possibili
-        bc_combinations = set()
-        for i in range(min(a, 10)):  # Limita il numero di combinazioni da generare
-            for j in range(min(a, 10)):
-                bc_combinations.add((i*b + j*c) % a)
-        
-        # Riempimento della tabella delle classi di residui
+        # Riempimento della tabella dei minimi rappresentabili per classe modulo a
         changed = True
         iterations = 0
         
@@ -235,22 +228,15 @@ class FrobeniusSolver:
             if self.verbose and iterations % 10 == 0:
                 self.log(f"Iterazione {iterations}")
             
-            # Ottimizzazione: utilizzo di array temporaneo per evitare aggiornamenti concorrenti
-            new_values = np.copy(residue_table)
-            
-            for r in range(a):
-                if residue_table[r] == float('inf'):
-                    continue
-                
-                for bc in bc_combinations:
-                    new_r = (r + bc) % a
-                    new_val = residue_table[r] + bc
-                    if new_val < new_values[new_r]:
-                        new_values[new_r] = new_val
+            for coin in (b, c):
+                for r in range(a):
+                    if residue_table[r] == float('inf'):
+                        continue
+                    new_r = (r + coin) % a
+                    new_val = residue_table[r] + coin
+                    if new_val < residue_table[new_r]:
+                        residue_table[new_r] = new_val
                         changed = True
-            
-            # Aggiorna i valori solo dopo aver completato il ciclo
-            residue_table = new_values
         
         # Il numero di Frobenius è il massimo valore nella tabella meno a
         return int(np.max(residue_table)) - a
@@ -471,9 +457,6 @@ class FrobeniusSolver:
                     remainder = (i + coin) % a
                     new_val = states[i] + coin
                     
-                    if remainder < i:
-                        new_val -= a
-                    
                     if new_val < new_states[remainder]:
                         new_states[remainder] = new_val
                         modified = True
@@ -686,7 +669,7 @@ def run_tests(solver: FrobeniusSolver) -> None:
         ((3, 5), 7),
         ((3, 5, 7), 4),
         ((6, 9, 20), 43),
-        ((11, 13, 15, 17, 19), 96)
+        ((11, 13, 15, 17, 19), 42)
     ]
     
     all_passed = True
@@ -695,12 +678,12 @@ def run_tests(solver: FrobeniusSolver) -> None:
         try:
             result = solver.solve(list(coins))
             if result == expected:
-                print(f"Test {coins} -> {result} ✓")
+                print(f"Test {coins} -> {result} [OK]")
             else:
-                print(f"Test {coins} FALLITO: atteso {expected}, ottenuto {result} ✗")
+                print(f"Test {coins} FALLITO: atteso {expected}, ottenuto {result} [ERR]")
                 all_passed = False
         except Exception as e:
-            print(f"Test {coins} FALLITO con errore: {e} ✗")
+            print(f"Test {coins} FALLITO con errore: {e} [ERR]")
             all_passed = False
     
     if all_passed:
