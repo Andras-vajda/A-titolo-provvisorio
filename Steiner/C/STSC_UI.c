@@ -57,7 +57,7 @@ bool get_flag(const char* prompt, const bool deflt) {
             break;
         }
         else {
-            char scelta = tolower(input[0]);
+            int scelta = tolower((unsigned char)input[0]);
             if (scelta == 's') {
                 retval = true;
                 break;
@@ -135,6 +135,7 @@ bool prompt_user(void) {
         // Prompt per `print_flg`
         sysparms.print_flg = get_flag("Vuoi stampare a video il STS(v) (S/s o N/n)?......................: ", true);
 
+        sysparms.diff_flg = false;
         if (sysparms.print_flg) {
             sysparms.diff_flg = get_flag("Vuoi stampare a video le terne differenza (S/s o N/n)?............: ", true);
         }

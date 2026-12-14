@@ -61,7 +61,7 @@ This is an AWK implementation of the lookup table generator, providing similar f
 ### Usage
 
 ```bash
-mawk -f gen_lut.awk *.csv > STSC_LUT.h
+mawk -f gen_lut.awk data/*.csv > STSC_LUT.h
 ```
 
 ## test_script.bat

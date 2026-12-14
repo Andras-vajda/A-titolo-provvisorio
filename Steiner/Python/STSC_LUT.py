@@ -58,6 +58,8 @@ def genera_STS_ciclico(v, stampa=True):
     Note:
         For v ≡ 3 (mod 6), additional "short orbit" triples are added to complete the system.
     """
+    if type(v) is not int or v not in TERNE_PELTESOHN:
+        raise ValueError("Ordine assente dalla LUT")
     STS_triples = []
     counter = 1
     
@@ -161,6 +163,8 @@ def main():
                 print("** Errore: matrice di copertura cartesiana non valida.")
 
             print(f"Totale terne generate............................... {len(STS_triples)}")
+        except EOFError:
+            break
         except ValueError:
             print("Input non valido. Inserire un numero intero.")
         except Exception as e:

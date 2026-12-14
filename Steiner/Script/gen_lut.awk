@@ -1,54 +1,34 @@
-# AWK script per MAWK/Windows per generare STSC_LUT.h
-BEGIN {
-    FS=",";
-    OFS="";
-    max_lut = 0;
-    print "#ifndef _STSC_LUT_H_\n#define _STSC_LUT_H_\n";
-    print "#include <stdint.h>\n";
+# MAWK - un CSV di terne differenza per ordine
+BEGIN { FS = "," }
+{ sub(/\r$/, "") }
+FNR == 1 {
+    v = $4 + 0
+    if (NF != 5 || v < 7 || v > 99 || v == 9 || v in td ||
+        (v%6 != 1 && v%6 != 3) || $5 != int(v/6)) { bad=1; exit }
+    td[v] = $5
+    n++
+    next
 }
-
-# Legge i file CSV e popola LUT e terne
-to_process == 0 {
-    while (("ls *.csv | sort" | getline file) > 0) {
-        files[to_process++] = file;
-    }
-    close("ls *.csv | sort");
+{
+    if ($0 !~ /^[0-9]+,[0-9]+,[0-9]+$/) { bad=1; exit }
+    ++count[v]
+    t[v,count[v]] = $0
 }
-
-FILENAME != last_file {
-    last_file = FILENAME;
-    getline;
-    split($0, header, FS);
-    v = header[4];
-    td = header[5];
-    lut_entries[max_lut] = v " " td;
-    max_lut++;
-}
-
-NR > 1 {
-    terne[v][NR-1] = $1 " " $2 " " $3;
-}
-
 END {
-    print "#define MAX_LUT " max_lut;
-    print "const uint32_t LUT[MAX_LUT][2] = {";
-    for (i = 0; i < max_lut; i++) {
-        print "   {" lut_entries[i] "},";
+    if (bad || !n) exit 1
+    for (v in td) if (count[v] != td[v]) exit 1
+    print "#ifndef _STS_Cyclic_h_\n #define _STS_Cyclic_h_\n\n#include <stdio.h>\n#include <stdlib.h>\n#include <limits.h>\n#include <stdbool.h>\n#include <string.h>\n\n#define MOD(a, b) (((a) % (b) + (b)) % (b))\n#define INFTY UINT_MAX\n\n#define MAX_V 100\n#define MAX_TERNE 2000\n#define MAX_DIFF 16\n"
+    print "#define MAX_LUT " n
+    print "const unsigned int LUT[MAX_LUT][2] = {"
+    for (v=7;v<=99;v++) if (v in td) print "   {" v "," td[v] "},"
+    print "};"
+    print "typedef struct { unsigned int a, b, c; } Terna_t;"
+    print "const Terna_t TERNE_PELTESOHN[MAX_LUT][MAX_DIFF] = {"
+    for (v=7;v<=99;v++) if (v in td) {
+        print "   {"
+        for (j=1;j<=td[v];j++) print "      {" t[v,j] "},"
+        print "   },"
     }
-    print "};\n";
-
-    print "typedef struct { uint32_t a, b, c; } Terna_t;\n";
-    print "const Terna_t TERNE_PELTESOHN[MAX_LUT][MAX_DIFF] = {";
-    
-    for (i = 0; i < max_lut; i++) {
-        split(lut_entries[i], vt, " ");
-        v = vt[1];
-        print "   // v = " v;
-        print "   {";
-        for (j in terne[v]) {
-            print "      {" terne[v][j] "},";
-        }
-        print "   },";
-    }
-    print "};\n\n#endif";
+    print "};"
+    print "#endif"
 }

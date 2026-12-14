@@ -8,7 +8,7 @@ This repository provides implementations in C and Python for generating cyclic S
 
 ### What are Steiner Triple Systems?
 
-A Steiner Triple System of order v, denoted STS(v), is a collection of 3-element subsets (called triples or blocks) of a v-element set such that every pair of distinct elements appears in exactly one triple. STS(v) exists if and only if v ? 1 or 3 (mod 6), v ? 7, with the exception of v = 9.
+A Steiner Triple System of order v, denoted STS(v), is a collection of 3-element subsets (called triples or blocks) of a v-element set such that every pair of distinct elements appears in exactly one triple. STS(v) exists if and only if v is congruent to 1 or 3 modulo 6 (positive orders). The cyclic generator here starts at 7 and excludes 9. An STS(9) exists, but is not cyclic.
 
 ### Features
 
@@ -22,11 +22,11 @@ A Steiner Triple System of order v, denoted STS(v), is a collection of 3-element
 
 ## Directory Structure
 
-- **[C/](C/README.md)**: C implementation of the STS generator
-- **[Include/](Include/README.md)**: Header files for the C implementation
-- **[Python/](Python/README.md)**: Python implementation of the STS generator
-- **[Script/](Script/README.md)**: Utility scripts for generating look-up tables and testing
-- **[VS_Solution/](VS_Solution/README.md)**: Visual Studio solution files for building and running on Windows
+- **[C/](C/readme.md)**: C implementation of the STS generator
+- **[Include/](Include/readme.md)**: Header files for the C implementation
+- **[Python/](Python/readme.md)**: Python implementation of the STS generator
+- **[Script/](Script/readme.md)**: Utility scripts for generating look-up tables and testing
+- **[VS_Solution/](VS_Solution/readme.md)**: Visual Studio solution files for building and running on Windows
 
 ## Getting Started
 
@@ -67,7 +67,7 @@ gcc -std=c99 STSC_LUT.c -o stsc_generator
 The implementation uses the Heffter-Peltesohn method, which is based on difference triples to efficiently generate cyclic STS. For a detailed explanation of the mathematical theory behind Steiner Triple Systems and this implementation, please refer to the article "Design combinatori: un primo assaggio" included in this repository.
 
 Key parameters:
-- v: Number of elements in the base set (must satisfy v ? 1 or 3 (mod 6), v ? 7, v ? 9)
+- v: Number of elements in the base set (must satisfy v is congruent to 1 or 3 (mod 6), v >= 7, v != 9)
 - b: Number of triples in the STS, given by b = v(v-1)/6
 - r: Number of triples containing a given element, given by r = (v-1)/2
 

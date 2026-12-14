@@ -260,7 +260,7 @@ Terna_t *Genera_terne_differenza(size_t v, size_t *td) {
     // Calcolo dei parametri per le formule Peltesohn
     libparms.s = (uint32_t)((v - 1) / 18);
     libparms.k = v % 18;
-    libparms.limiti[0] = libparms.s - 1;  // LOWER
+    libparms.limiti[0] = libparms.s ? libparms.s - 1 : 0;  // LOWER
     libparms.limiti[1] = libparms.s;      // MIDDLE
     libparms.limiti[2] = libparms.s + 1;  // UPPER
 
@@ -278,7 +278,7 @@ Terna_t *Genera_terne_differenza(size_t v, size_t *td) {
         if (precalcolate(v)) {
 #ifdef LIB_TEST
             fprintf(stderr, "** Uso terne precalcolate per "
-                    "v = %2zd, s = %2u, k = %2u\n", 
+                    "v = %2zu, s = %2u, k = %2u\n", 
                     v, libparms.s, libparms.k);
 #endif        
             *td = libparms.tot_terne;
@@ -383,7 +383,7 @@ size_t Genera_STSC(size_t v, Terna_t *STSC) {
 
 #ifdef LIB_TEST
 static void stampa_terne(size_t v) {
-    printf("## %zu Terne differenza generate per v = %3zu (s = %2zu, k = %2zu)\n",
+    printf("## %zu Terne differenza generate per v = %3zu (s = %2u, k = %2u)\n",
             libparms.tot_terne, v, libparms.s, libparms.k);
     for (size_t i = 0; i < libparms.tot_terne; ++i) {
         printf("  %4zu: (%2u, %2u, %2u)\n", i + 1,
@@ -405,7 +405,7 @@ int main() {
         size_t small_v[] = {7, 13, 15};
         size_t v = small_v[i];
         tot = 0;
-        if (NULL != genera_terne_differenza(v, &tot)) {
+        if (NULL != Genera_terne_differenza(v, &tot)) {
             stampa_terne(v);
         }
     }
@@ -414,7 +414,7 @@ int main() {
         for (size_t i = 0; i < MAX_K; ++i) {
             size_t v = 18 * s + K_VALUES[i];
             tot = 0;
-            if (NULL != genera_terne_differenza(v, &tot)) {
+            if (NULL != Genera_terne_differenza(v, &tot)) {
                 stampa_terne(v);
             }
         }
@@ -425,8 +425,8 @@ int main() {
     size_t s = 3300;
     size_t k = 9;
     size_t v = 18 * s + k;
-    if (NULL != genera_terne_differenza(v, &tot)) {
-        printf("## %zu Terne differenza generate per v = %3zu (s = %2zu, k = %2zu)\n",
+    if (NULL != Genera_terne_differenza(v, &tot)) {
+        printf("## %zu Terne differenza generate per v = %3zu (s = %2u, k = %2u)\n",
                libparms.tot_terne, v, libparms.s, libparms.k);
     }
     

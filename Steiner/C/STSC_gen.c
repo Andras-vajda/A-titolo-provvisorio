@@ -159,7 +159,9 @@ int main(int argc, char *argv[]) {
             retval = run_batch_mode(min, max);
             break;
 
-        case MODE_HELP:    
+        case MODE_HELP:
+            usage(argv[0]);
+            return EXIT_SUCCESS;
         default:
             // Stampa concise istruzioni d'uso
             usage(argv[0]);

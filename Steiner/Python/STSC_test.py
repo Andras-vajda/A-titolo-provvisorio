@@ -35,6 +35,25 @@ import sys
 import csv
 import numpy as np
 
+def _ordine(v):
+    return (isinstance(v, (int, np.integer)) and v >= 3
+            and int(v) % 6 in (1, 3))
+
+
+def _blocchi(terne, v):
+    if len(terne) != v * (v - 1) // 6:
+        return False
+    for t in terne:
+        if not isinstance(t, (list, tuple, np.ndarray)) or len(t) != 3:
+            return False
+        if not all(isinstance(x, (int, np.integer)) and not isinstance(x, bool)
+                   and 0 <= x < v for x in t):
+            return False
+        if len(set(t)) != 3:
+            return False
+    return True
+
+
 def genera_e_verifica_IM(terne, v):
     """
     Generate and verify the incidence matrix (IM) of a Steiner Triple System.
@@ -55,6 +74,9 @@ def genera_e_verifica_IM(terne, v):
         tuple: (IM, valid) where IM is the incidence matrix and valid is a boolean
                indicating whether the matrix satisfies the STS properties
     """
+    if not _ordine(v):
+        return np.empty((0, 0), dtype=int), False
+    v = int(v)
     # Number of blocks b = |T|
     b = len(terne)
     r = (v - 1) // 2  # Each element must appear exactly r times
@@ -62,6 +84,8 @@ def genera_e_verifica_IM(terne, v):
     # Boolean incidence matrix
     IM = np.zeros((b, v), dtype=int)
     
+    if not _blocchi(terne, v):
+        return IM, False
     # Fill the incidence matrix
     for i, triple in enumerate(terne):
         for val in triple:
@@ -91,15 +115,12 @@ def genera_e_verifica_CIM(terne, v):
         tuple: (CIM, valid) where CIM is the Cartesian coverage matrix and valid is a boolean
                indicating whether all pairs are covered exactly once
     """
+    if not _ordine(v):
+        return np.empty((0, 0), dtype=int), False
+    v = int(v)
     CIM = np.zeros((v, v), dtype=int)
-    coppie_coperte = set()
-
-    # Controllo esatto: dominio, dimensioni e molteplicita.
-    if v < 3 or v % 6 not in (1, 3) or len(terne) != v*(v-1)//6:
+    if not _blocchi(terne, v):
         return CIM, False
-    for t in terne:
-        if len(t) != 3 or len(set(t)) != 3 or not all(0 <= x < v for x in t):
-            return CIM, False
 
     # Fill the Cartesian matrix and track covered pairs
     for triple in terne:
@@ -109,16 +130,9 @@ def genera_e_verifica_CIM(terne, v):
                     return CIM, False
                 CIM[triple[i], triple[j]] = 1
                 CIM[triple[j], triple[i]] = 1
-                coppie_coperte.add(tuple(sorted([triple[i], triple[j]])))
 
-    # All possible pairs for the complete set
-    totale_coppie = {(i, j) for i in range(v) for j in range(i + 1, v)}
-    coppie_non_coperte = totale_coppie - coppie_coperte
-
-    if coppie_non_coperte:
-        print("** Coppie non coperte:", coppie_non_coperte)
-
-    return CIM, not coppie_non_coperte
+    # 3b = binom(v, 2). Esclusi i doppioni, la copertura e' esatta.
+    return CIM, True
 
 def salva_terne_csv(v, terne):
     """

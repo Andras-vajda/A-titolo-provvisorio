@@ -107,7 +107,7 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
     unsigned int ct  = 1; /* Counter for difference triples and base triples */
     unsigned int idx_LUT = LUT_search(v);
     
-    if (idx_LUT == INFTY) {
+    if (!STS_triples || idx_LUT == INFTY) {
         printf("Errore: v = %d non incluso nella LUT.\n", v);
         return 0;
     }
@@ -133,7 +133,7 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
                ct++, x, y, z, bi + 1, base[0], base[1], base[2]);
 
         /* Generate all cyclic shifts of the base triple */
-        for (size_t i = 0; i < v; i++) {
+        for (size_t i = 0; i < (size_t)v; i++) {
             /* Store the generated triple */
             STS_triples[idx].a = MOD(base[0] + i, v);
             STS_triples[idx].b = MOD(base[1] + i, v);
@@ -190,11 +190,16 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
  */
 /*****************************************************************************/
 bool genera_e_verifica_IM(Terna_t terne[], int num_terne, int v) {
-    int IM[MAX_TERNE][MAX_V] = {0};
+    unsigned char IM[MAX_TERNE][MAX_V] = {0};
+    if (!terne || v < 3 || v > MAX_V || num_terne > MAX_TERNE ||
+        (v % 6 != 1 && v % 6 != 3) ||
+        num_terne != calcola_numero_terne(v)) return false;
     int r = (v - 1) / 2;  /* Each element must appear in exactly r triples */
 
     /* Fill the incidence matrix */
     for (int i = 0; i < num_terne; i++) {
+        if (terne[i].a >= (unsigned)v || terne[i].b >= (unsigned)v ||
+            terne[i].c >= (unsigned)v) return false;
         IM[i][terne[i].a] = 1;
         IM[i][terne[i].b] = 1;
         IM[i][terne[i].c] = 1;
@@ -242,7 +247,11 @@ int main() {
     Terna_t terne[MAX_TERNE];
 
 #ifdef TEST
-    test_structures();
+    for (size_t k = 0; k < MAX_LUT; ++k) {
+        v = (int)LUT[k][0];
+        int b = (int)genera_STS_ciclico(v, terne);
+        if (!genera_e_verifica_IM(terne, b, v)) return EXIT_FAILURE;
+    }
     return EXIT_SUCCESS;
 #endif
 

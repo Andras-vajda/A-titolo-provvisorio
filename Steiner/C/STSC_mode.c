@@ -195,15 +195,15 @@ Mode parse_args(int argc, char *argv[], size_t *min, size_t *max) {
         return MODE_INTERACTIVE;
     }
 
-    if (strcmp(argv[1], "/help") == 0) {
+    if (argc == 2 && strcmp(argv[1], "/help") == 0) {
         return MODE_HELP;
     }
 
-    if (strcmp(argv[1], "/test") == 0) {
+    if (argc == 2 && strcmp(argv[1], "/test") == 0) {
         return MODE_TEST;
     }
 
-    if (strcmp(argv[1], "/interactive") == 0) {
+    if (argc == 2 && strcmp(argv[1], "/interactive") == 0) {
         return MODE_INTERACTIVE;
     }
 
@@ -214,12 +214,14 @@ Mode parse_args(int argc, char *argv[], size_t *min, size_t *max) {
         }
 
         char *endptr;
+        if (strspn(argv[2], "0123456789") != strlen(argv[2])) return MODE_NONE;
         *min = strtoul(argv[2], &endptr, 10);
         if (*endptr != '\0' || *min < MIN_V || *min > MAX_V) {
             fprintf(stderr, "## Errore: il valore minimo '%s' non è un numero valido.\n", argv[2]);
             return MODE_NONE;
         }
 
+        if (strspn(argv[3], "0123456789") != strlen(argv[3])) return MODE_NONE;
         *max = strtoul(argv[3], &endptr, 10);
         if (*endptr != '\0' || *max < MIN_V || *max > MAX_V) {
             fprintf(stderr, "## Errore: il valore massimo '%s' non è un numero valido.\n", argv[3]);
