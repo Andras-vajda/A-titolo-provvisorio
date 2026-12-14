@@ -150,7 +150,7 @@ def main():
 
             matrice_IM, valida_IM = genera_e_verifica_IM(STS_triples, v)
             if valida_IM:
-                print("## Matrice di incidenza (IM) verificata.............. STS valido.")
+                print("## Matrice di incidenza (IM) verificata.............. Margini corretti.")
             else:
                 print("** Errore: matrice di incidenza non valida.")
 

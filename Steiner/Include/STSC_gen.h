@@ -26,7 +26,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <ctype.h>
-#include "stsc.h"
+#include "STSC.h"
 
 // Template per il filename di output
 #define FILENAME  "STSC_%04zu.csv"
@@ -34,7 +34,7 @@
 
 /* 
 ** Limiti per v. Il limite superiore e' del tutto arbitrario.
-** La libreria è precompilata per un massimo di 10000 terne differenza,
+** La libreria Ã¨ precompilata per un massimo di 10000 terne differenza,
 ** un valore decisamente esorbitante (non solo per un test).
 */
 #define MIN_V 7

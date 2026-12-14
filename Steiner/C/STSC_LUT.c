@@ -45,7 +45,7 @@
  *
  *****************************************************************************/
 
-#include "..\include\STSC_LUT.h"
+#include "../Include/STSC_LUT.h"
 
 /*****************************************************************************/
 /**
@@ -74,16 +74,16 @@ int calcola_numero_terne(int v) {
  */
 /*****************************************************************************/
 unsigned int LUT_search(unsigned int v) {
-    size_t left = 0, right = MAX_LUT - 1;
+    size_t left = 0, right = MAX_LUT;
     
-    while (left <= right) {
+    while (left < right) {
         size_t mid = (left + right) / 2;
         if (LUT[mid][0] == v) {
             return mid;
         } else if (LUT[mid][0] < v) {
             left = mid + 1;
         } else {
-            right = mid - 1;
+            right = mid;
         }
     }
     return INFTY; /* Value not found */
@@ -97,7 +97,7 @@ unsigned int LUT_search(unsigned int v) {
  * generating all possible cyclic shifts of a set of "base triples"
  * derived from precomputed difference triples.
  *
- * @param v The order of the STS (must satisfy v ? 1 or 3 (mod 6), v ? 7, v ? 9)
+ * @param v The order of the STS (must satisfy v mod 6 in {1,3}, v >= 7, v != 9)
  * @param STS_triples Array to store the generated triples (preallocated by caller)
  * @return The number of triples generated, or 0 on error
  */
@@ -108,7 +108,7 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
     unsigned int idx_LUT = LUT_search(v);
     
     if (idx_LUT == INFTY) {
-        printf("Errore: v = %u non incluso nella LUT.\n", v);
+        printf("Errore: v = %d non incluso nella LUT.\n", v);
         return 0;
     }
 
@@ -147,7 +147,7 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
         }
     }
 
-    /* Phase 2: Add "short orbit" triples for v ? 3 (mod 6) */
+    /* Phase 2: Add "short orbit" triples for v = 3 (mod 6) */
     if (v % 6 == 3) {
         unsigned int n = (v - 3) / 6;
         unsigned int base_short[3];
@@ -251,9 +251,16 @@ int main() {
 
     while (true) {
         printf("\nInserisci la dimensione v di un STS (1 per terminare): ");
-        if (scanf("%d", &v) != 1 || v < 0) {
-            printf("Input non valido. Riprova.\n");
-            while (getchar() != '\n'); /* Clear input buffer */
+        char line[64];
+        if (!fgets(line, sizeof line, stdin)) break;
+        size_t len = strcspn(line, "\r\n");
+        if (len < 1 || len > 2 || strspn(line, "0123456789") != len) {
+            puts("Input non valido.");
+            continue;
+        }
+        v = atoi(line);
+        if (v < 7 && v != 1) {
+            puts("Ordine fuori tabella.");
             continue;
         }
 
@@ -263,7 +270,7 @@ int main() {
         }
 
         if (v % 6 != 1 && v % 6 != 3) {
-            printf("Dimensione non valida. v deve essere ? 1 o 3 (mod 6).\n");
+            printf("Dimensione non valida. v deve essere congruo a 1 o 3 modulo 6.\n");
             continue;
         }
         
@@ -281,7 +288,7 @@ int main() {
     
             /* For demonstration purposes */
             if (genera_e_verifica_IM(terne, num_terne, v)) {
-                printf("Matrice di incidenza (IM) verificata: STS valido.\n");
+                printf("Matrice di incidenza (IM) verificata: margini corretti.\n");
             } else {
                 printf("Errore: matrice di incidenza non valida.\n");
             }

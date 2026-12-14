@@ -102,7 +102,7 @@ void alloca_matrice(size_t n) {
 **   - Nessuno.
 **
 ** Note:
-**   - La funzione gestisce il caso in cui la matrice sia già NULL.
+**   - La funzione gestisce il caso in cui la matrice sia giÃ  NULL.
 */
 /********************************************************************************/
 void libera_matrice(void) {
@@ -119,7 +119,7 @@ void libera_matrice(void) {
 **
 ** Scopo:
 **   - Visualizzare la matrice quadrata su stdout.
-**   - Formatta l'output per una migliore leggibilità.
+**   - Formatta l'output per una migliore leggibilitÃ .
 **
 ** Parametri:
 **   - size_t n: La dimensione della matrice quadrata.
@@ -154,12 +154,12 @@ void stampa_matrice(size_t n) {
 ** Algoritmo:
 **   - Popola la prima riga con un pattern specifico "a pettine".
 **   - Genera le righe successive mediante rotazione ciclica a sinistra.
-**   - Questo garantisce le proprietà di commutatività e idempotenza.
+**   - Questo garantisce le proprietÃ  di commutativitÃ  e idempotenza.
 */
 /********************************************************************************/
 void genera_qlci(size_t n) {
     // Calcolo dell'offset per le due serie "a pettine"
-    // n è garantito dispari, quindi (n+1) è sempre pari e la divisione è esatta
+    // n Ã¨ garantito dispari, quindi (n+1) Ã¨ sempre pari e la divisione Ã¨ esatta
     size_t meta_n = (n + 1) >> 1;  
 
     // Popola la prima riga

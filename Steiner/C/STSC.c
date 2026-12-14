@@ -5,12 +5,12 @@
 ** Riferimenti:
 ** Rose Peltesohn, 1939.
 ** "Eine Loesung der beiden Heffterschen Differenzenprobleme".
-** Compositio Mathematica, Vol. 6, pp. 251–257.
+** Compositio Mathematica, Vol. 6, pp. 251â€“257.
 ** URL: http://www.numdam.org/item/CM_1939__6__251_0/
 **
 ** Lothar Heffter, 1899.
 ** "Uber Tripelsysteme".
-** Mathematische Annalen, Vol. 52, Issue 1, pp. 1–28.
+** Mathematische Annalen, Vol. 52, Issue 1, pp. 1â€“28.
 ** DOI: 10.1007/BF01442634
 **
 ** Utilizzata per la creazione di sistemi tripli di Steiner ciclici di 
@@ -21,7 +21,7 @@
 ** run automatico in modalita' standalone.
 **
 ** Funzioni esportate:
-**   size_t Genera_STSC(size_t v, Terna_t* STSC, Terna_t* TDiff, size_t td);
+**   size_t Genera_STSC(size_t v, Terna_t* STSC);
 **   Terna_t* Genera_terne_differenza(size_t v, size_t* td);
 **   bool Convalida_v(size_t v);
 **   size_t Totale_terne_STS(size_t v);
@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdbool.h>
-#include "stsc.h"
+#include "STSC.h"
 #include "Peltesohn.h"
 
 // Dimensionamento volutamente esorbitante per un esempio didattico
@@ -200,7 +200,7 @@ static void genera_parametriche(void) {
 */
 /************************************************************/
 bool Convalida_v(size_t v) {
-    return (v > 6) && (v != 9) && ((v % 6 == 1) || (v % 6 == 3));
+    return (v <= 59991U) && (v > 6) && (v != 9) && ((v % 6 == 1) || (v % 6 == 3));
 }
 
 /********************************************************************************/
@@ -219,7 +219,7 @@ bool Convalida_v(size_t v) {
 */
 /********************************************************************************/
 size_t Totale_terne_STS(size_t v) {
-    return (v * (v - 1U)) / 6U;
+    return Convalida_v(v) ? (v * (v - 1U)) / 6U : 0U;
 }
 
 /********************************************************************************/
@@ -243,6 +243,7 @@ size_t Totale_terne_STS(size_t v) {
 */
 /********************************************************************************/
 Terna_t *Genera_terne_differenza(size_t v, size_t *td) {
+    if (td == NULL) return NULL;
     *td = 0;
     // Il contatore risulta duplicato internamente per eventuali 
     // future espansioni e modifiche.
@@ -277,7 +278,7 @@ Terna_t *Genera_terne_differenza(size_t v, size_t *td) {
         if (precalcolate(v)) {
 #ifdef LIB_TEST
             fprintf(stderr, "** Uso terne precalcolate per "
-                    "v = %2zd, s = %2zd, k = %2zd\n", 
+                    "v = %2zd, s = %2u, k = %2u\n", 
                     v, libparms.s, libparms.k);
 #endif        
             *td = libparms.tot_terne;
@@ -287,10 +288,15 @@ Terna_t *Genera_terne_differenza(size_t v, size_t *td) {
         }
     } else { // Calcolo standard con le formule Peltesohn
 #ifdef LIB_TEST
-        printf("** v = %zu, s = %2zd, k = %2zd\n", 
+        printf("** v = %zu, s = %2u, k = %2u\n", 
                v, libparms.s, libparms.k);
 #endif
         genera_parametriche();
+        // La distanza circolare e' definita a meno del segno.
+        for (size_t i = 0; i < libparms.tot_terne; ++i) {
+            if (TD_array[i].c > v / 2)
+                TD_array[i].c = (uint32_t)(v - TD_array[i].c);
+        }
         *td = libparms.tot_terne;
         return TD_array;
     }

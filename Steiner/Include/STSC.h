@@ -1,6 +1,8 @@
 #ifndef _LIB_STS_H_
  #define _LIB_STS_H_
 #include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
 
 #define MOD(a, b) (((a) % (b) + (b)) % (b))
 

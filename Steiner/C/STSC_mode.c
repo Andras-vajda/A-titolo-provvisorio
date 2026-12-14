@@ -81,6 +81,7 @@ bool run_interactive_mode(void) {
 /********************************************************************************/
 bool run_batch_mode(size_t min, size_t max) {
     size_t k1, k2, r;
+    if (min < MIN_V || max > MAX_V || min > max) return false;
 
     r = ((min - 1U) % 6U) / 2U;
     k1 = r + (min - 1U - 2U * r) / 3U;
@@ -99,7 +100,7 @@ bool run_batch_mode(size_t min, size_t max) {
         // v = 6*floor(k/2)+1+2*(k&1)
         sysparms.v = 6U * (k / 2U) + 1U + 2U * (k & 1);
 
-        if (sysparms.v == 9U) {
+        if (sysparms.v < min || sysparms.v > max || sysparms.v == 9U) {
             continue;
         }
 
@@ -214,19 +215,19 @@ Mode parse_args(int argc, char *argv[], size_t *min, size_t *max) {
 
         char *endptr;
         *min = strtoul(argv[2], &endptr, 10);
-        if (*endptr != '\0') {
-            fprintf(stderr, "## Errore: il valore minimo '%s' non è un numero valido.\n", argv[2]);
+        if (*endptr != '\0' || *min < MIN_V || *min > MAX_V) {
+            fprintf(stderr, "## Errore: il valore minimo '%s' non Ã¨ un numero valido.\n", argv[2]);
             return MODE_NONE;
         }
 
         *max = strtoul(argv[3], &endptr, 10);
-        if (*endptr != '\0') {
-            fprintf(stderr, "## Errore: il valore massimo '%s' non è un numero valido.\n", argv[3]);
+        if (*endptr != '\0' || *max < MIN_V || *max > MAX_V) {
+            fprintf(stderr, "## Errore: il valore massimo '%s' non Ã¨ un numero valido.\n", argv[3]);
             return MODE_NONE;
         }
 
         if (*min > *max) {
-            fprintf(stderr, "## Errore: il valore minimo (%zu) non può essere maggiore del massimo (%zu).\n", *min, *max);
+            fprintf(stderr, "## Errore: il valore minimo (%zu) non puÃ² essere maggiore del massimo (%zu).\n", *min, *max);
             return MODE_NONE;
         }
 

@@ -94,10 +94,19 @@ def genera_e_verifica_CIM(terne, v):
     CIM = np.zeros((v, v), dtype=int)
     coppie_coperte = set()
 
+    # Controllo esatto: dominio, dimensioni e molteplicita.
+    if v < 3 or v % 6 not in (1, 3) or len(terne) != v*(v-1)//6:
+        return CIM, False
+    for t in terne:
+        if len(t) != 3 or len(set(t)) != 3 or not all(0 <= x < v for x in t):
+            return CIM, False
+
     # Fill the Cartesian matrix and track covered pairs
     for triple in terne:
         for i in range(3):
             for j in range(i + 1, 3):
+                if CIM[triple[i], triple[j]]:
+                    return CIM, False
                 CIM[triple[i], triple[j]] = 1
                 CIM[triple[j], triple[i]] = 1
                 coppie_coperte.add(tuple(sorted([triple[i], triple[j]])))
@@ -150,7 +159,7 @@ def verifica_STS_da_csv(nome_file):
             reader = csv.reader(file_csv)
             header = next(reader)  # Read the header
             
-            if len(header) < 5 or not header[3].isdigit() or not header[4].isdigit():
+            if len(header) != 5 or header[:3] != ["a", "b", "c"] or not header[3].isdigit() or not header[4].isdigit():
                 print(f"## Errore: Intestazione del file {nome_file} non valida.")
                 return False
             
@@ -159,6 +168,8 @@ def verifica_STS_da_csv(nome_file):
             
             terne = [list(map(int, row)) for row in reader]
         
+        if v < 3 or v % 6 not in (1, 3) or b != v*(v-1)//6:
+            return False
         if len(terne) != b:
             print(f"## Errore: Il file {nome_file} contiene {len(terne)} blocchi, attesi {b}.")
             return False

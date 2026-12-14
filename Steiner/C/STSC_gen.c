@@ -48,6 +48,7 @@ bool genera_STS_ciclico(void) {
     char buff[20];      // Buffer di appoggio per maschere   
 
     // Inizializza i parametri di visualizzazione e gestione 
+    if (sysparms.v > MAX_V || !Convalida_v(sysparms.v)) return false;
     sysparms.total = 0;
     sysparms.b = Totale_terne_STS(sysparms.v);
     sprintf(buff, "%zu", sysparms.b);
@@ -92,7 +93,7 @@ bool genera_STS_ciclico(void) {
 
     // Generazione del STS(v)
     sysparms.total = Genera_STSC(sysparms.v, STSC);
-    if (0 == sysparms.total) {
+    if (sysparms.b != sysparms.total) {
         fprintf(stderr, "## Errore: generazione delle terne STS non riuscita per v=%zu.\n", sysparms.v);
         free(STSC);
         return false;
@@ -119,6 +120,7 @@ bool genera_STS_ciclico(void) {
         // Apre il file per la scrittura
         fp = fopen(fname, "w+");
         if (!fp) {
+            free(STSC);
             fprintf(stderr, "## Errore: impossibile aprire il file %s in scrittura.\n", fname);
             return false;
         }
@@ -126,7 +128,11 @@ bool genera_STS_ciclico(void) {
         for (size_t i = 0; i < sysparms.b; ++i) {
             fprintf(fp, "%u,%u,%u\n", STSC[i].a, STSC[i].b, STSC[i].c);
         }
-        fclose(fp);
+        int failed = ferror(fp);
+        if (fclose(fp) || failed) {
+            free(STSC);
+            return false;
+        }
     }
 
     printf("** Generazione STSC completata con successo per v=%zu. Numero di terne: %zu.\n", sysparms.v, sysparms.total);

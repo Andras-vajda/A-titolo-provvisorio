@@ -45,8 +45,7 @@ bool get_flag(const char* prompt, const bool deflt) {
     while (true) {
         printf("%s", prompt);
         if (!fgets(input, sizeof(input), stdin)) {
-            fprintf(stderr, "## Errore di input. Riprova.\n");
-            continue;
+            return false;
         }
 
         // Rimuove il newline dall'input
@@ -86,7 +85,7 @@ bool get_flag(const char* prompt, const bool deflt) {
 **   - Nessuno.
 **
 ** Valore restituito:
-**   - bool: `true` se il valore è valido, `false` in caso di errore.
+**   - bool: `true` se il valore Ã¨ valido, `false` in caso di errore.
 */
 /********************************************************************************/
 bool prompt_user(void) {
@@ -95,8 +94,7 @@ bool prompt_user(void) {
         // Prompt per il valore di v
         printf("Inserisci un valore di v (1 per uscire, v = 6n+1 o 6n+3): ");
         if (!fgets(input, sizeof(input), stdin)) {
-            fprintf(stderr, "## Errore di input. Riprova.\n");
-            continue;
+            return false;
         }
 
         // Rimuove il newline dall'input
@@ -108,7 +106,8 @@ bool prompt_user(void) {
         }
 
         size_t v_temp = 0;
-        if (sscanf(input, "%zu", &v_temp) != 1) {
+        if (strlen(input) > 3 || strspn(input,"0123456789") != strlen(input) ||
+            sscanf(input, "%zu", &v_temp) != 1) {
             fprintf(stderr, "## Input non valido. Riprova.\n");
             continue;
         }
@@ -125,11 +124,11 @@ bool prompt_user(void) {
         }
 
         // Controllo congruenza formale per v
-        if (v_temp > 6 && (v_temp % 6 == 1 || v_temp % 6 == 3)) {
+        if (v_temp >= MIN_V && v_temp <= MAX_V && (v_temp % 6 == 1 || v_temp % 6 == 3)) {
             sysparms.v = v_temp;
         }
         else {
-            fprintf(stderr, "## ## Errore: v deve essere del tipo 6n+1 o 6n+3 e maggiore di 6. Riprova.\n");
+            fprintf(stderr, "## ## Errore: v deve essere del tipo 6n+1 o 6n+3 tra 7 e 999. Riprova.\n");
             continue;
         }
 
@@ -146,7 +145,7 @@ bool prompt_user(void) {
         // Tutti i parametri convalidati
         printf("**** Parametri configurati:\n**  v = %zu\n"
             "**  print_flg = %s\n**  diff_flg  = %s\n"
-            "**  save_flg  = % s\n\n",
+            "**  save_flg  = %s\n\n",
             sysparms.v, sysparms.print_flg ? "SI" : "NO",
             sysparms.diff_flg ? "SI" : "NO", sysparms.save_flg ? "SI" : "NO");
 
