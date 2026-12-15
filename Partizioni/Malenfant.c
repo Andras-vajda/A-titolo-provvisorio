@@ -1,46 +1,54 @@
+/*
+** Malenfant.c -- Tabella comparativa di P(n) e dello spazio Dq(n, M)
+** per la formula finita di Malenfant (1 <= n <= 50).
+** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+*/
 #include <stdio.h>
 #include <stdlib.h>
 
-#define MAX_PENTA 11
-#define MAX_PART  51
+#define MAX_PENTA 11U
+#define MAX_PART  51U
 
-const size_t GP[] = {0, 1, 2, 5, 7, 12, 15, 22, 26, 35, 40};
+static const unsigned int GP[MAX_PENTA] = {
+    0U, 1U, 2U, 5U, 7U, 12U, 15U, 22U, 26U, 35U, 40U
+};
 
-int P[MAX_PART];
-int Coef[MAX_PENTA];
+static unsigned long int P[MAX_PART];
+static unsigned int Coef[MAX_PENTA];
 
-void EnumPartitions2(int m)
-/*
-**  Algorithm 3.6 by Kreher & Stinson
-**  compute the partition numbers P[i] for i <= m
-*/
+static void EnumPartitions2(unsigned int m)
 {
-    int i;
+    unsigned int i;
 
-    P[0] = 1;
-    P[1] = 1;
+    if (m >= MAX_PART) {
+        return;
+    }
 
-    for(i = 2; i <= m; ++i)
-    {
-        int j, sum, omega, omega2, sign;
+    P[0] = 1UL;
+    P[1] = 1UL;
 
-        sign  = 1;
-        omega = 1;
-        sum   = 0;
-        j     = 1;
+    for (i = 2U; i <= m; ++i) {
+        unsigned int j = 1U;
+        unsigned int omega = 1U;
+        int sign = 1;
+        unsigned long int sum = 0UL;
 
-        while (omega <= i)
-        {
-            omega2 = omega + j;
+        while (omega <= i) {
+            unsigned int omega2 = omega + j;
 
-            sum += sign * P[i - omega];
-
-            if (omega2 <= i)
-            {
-                sum += sign * P[i - omega2];
+            if (sign > 0) {
+                sum += P[i - omega];
+                if (omega2 <= i) {
+                    sum += P[i - omega2];
+                }
+            } else {
+                sum -= P[i - omega];
+                if (omega2 <= i) {
+                    sum -= P[i - omega2];
+                }
             }
 
-            omega += 3 * j + 1;
+            omega += 3U * j + 1U;
             ++j;
             sign = -sign;
         }
@@ -48,44 +56,40 @@ void EnumPartitions2(int m)
     }
 }
 
-int main()
+int main(void)
 {
-    size_t i;
+    unsigned int i;
     size_t M;
-    
-    EnumPartitions2(50);
-    
-    printf("n |p(n)   |M |gp(M)|Dq(n,M)     |");
-    for (i = 1; i < MAX_PENTA; ++i)
-    {   
-        printf("%3d", GP[i]);
-    }    
-    puts("\n-------------------------------------------------------------------------");
-    
-    for (i = 1, M = 1; i < 51; ++i)
-    {
-        size_t j;
-        size_t Dq = 1;
-        if (GP[M+1] == i)
-        {                          
-            ++M;                   
-        }        
 
-        for (j = 1; j <= M; ++j)
-        {
-            Coef[j] = 1 + i / GP[j];
-            Dq *= Coef[j];
+    EnumPartitions2(50U);
+
+    printf("n |p(n)   |M |gp(M)|Dq(n,M)     |");
+    for (i = 1U; i < MAX_PENTA; ++i) {
+        printf("%3u", GP[i]);
+    }
+    puts("\n-------------------------------------"
+         "------------------------------------");
+
+    for (i = 1U, M = 1U; i < MAX_PART; ++i) {
+        size_t j;
+        unsigned long long int Dq = 1ULL;
+
+        if ((M + 1U) < MAX_PENTA && GP[M + 1U] == i) {
+            ++M;
         }
-        printf("%2d|%7d|%2d|%5d|%12d|", i, P[i], M, GP[M], Dq);
-        for (j = 1; j <= M; ++j)
-        {
-            printf("%3d", Coef[j]);
+
+        for (j = 1U; j <= M; ++j) {
+            Coef[j] = 1U + i / GP[j];
+            Dq *= (unsigned long long int)Coef[j];
+        }
+
+        printf("%2u|%7lu|%2zu|%5u|%12llu|", i, P[i], M, GP[M], Dq);
+        for (j = 1U; j <= M; ++j) {
+            printf("%3u", Coef[j]);
         }
         puts("");
-    };
-    
+    }
+
     return EXIT_SUCCESS;
 }
-
-
-
+/* EOF: Malenfant.c */

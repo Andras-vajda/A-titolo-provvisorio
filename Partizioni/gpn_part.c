@@ -1,49 +1,59 @@
+/*
+** gpn_part.c -- Confronto fra partizioni P(n), partizioni pentagonali
+** GP(n) (OEIS A095699) e spazio di ricerca Dq(n, M) del metodo Malenfant.
+** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+*/
 #include <stdio.h>
+#include <stdlib.h>
 #include "gpn_table.h"
 
-#define MAX_INTEGER 57
+#define MAX_INTEGER 56U
 
-unsigned GP[] = {1,1,2,2,3,4,5,7,8,10,12,14,18,20,25,29,34,40,45,
-                 53,60,69,80,89,103,114,131,147,165,186,207,232,
-                 258,286,319,352,392,432,477,525,578,636,699,765,
-                 839,916,1002,1093,1192,1298,1413,1536,1671,1810,
-                 1965,2126,2304};
+/* OEIS A095699: partizioni di n in numeri pentagonali generalizzati (0..56) */
+static const unsigned int GP[MAX_INTEGER + 1U] = {
+       1U,    1U,    2U,    2U,    3U,    4U,    5U,    7U,    8U,   10U,
+      12U,   14U,   18U,   20U,   25U,   29U,   34U,   40U,   45U,   53U,
+      60U,   69U,   80U,   89U,  103U,  114U,  131U,  147U,  165U,  186U,
+     207U,  232U,  258U,  286U,  319U,  352U,  392U,  432U,  477U,  525U,
+     578U,  636U,  699U,  765U,  839U,  916U, 1002U, 1093U, 1192U, 1298U,
+    1413U, 1536U, 1671U, 1810U, 1965U, 2126U, 2304U
+};
 
-unsigned long int P[MAX_INTEGER];
+static unsigned long int P[MAX_INTEGER + 1U];
 
-void EnumPartitions2(int m)
-/*
-**  Algorithm 3.6
-**  compute the partition numbers P[i] for i <= m
-*/
+static void EnumPartitions2(unsigned int m)
 {
-    int i;
+    unsigned int i;
 
-    P[0] = 1;
-    P[1] = 1;
+    if (m > MAX_INTEGER) {
+        return;
+    }
 
-    for (i = 2; i <= m; ++i)
-    {
-        int j, omega, omega2, sign;
-        unsigned long int sum;
+    P[0] = 1UL;
+    P[1] = 1UL;
 
-        sign  = 1;
-        omega = 1;
-        sum   = 0L;
-        j     = 1;
+    for (i = 2U; i <= m; ++i) {
+        unsigned int j = 1U;
+        unsigned int omega = 1U;
+        int sign = 1;
+        unsigned long int sum = 0UL;
 
-        while (omega <= i)
-        {
-            omega2 = omega + j;
+        while (omega <= i) {
+            unsigned int omega2 = omega + j;
 
-            sum += sign * P[i - omega];
-
-            if (omega2 <= i)
-            {
-                sum += sign * P[i - omega2];
+            if (sign > 0) {
+                sum += P[i - omega];
+                if (omega2 <= i) {
+                    sum += P[i - omega2];
+                }
+            } else {
+                sum -= P[i - omega];
+                if (omega2 <= i) {
+                    sum -= P[i - omega2];
+                }
             }
 
-            omega += 3 * j + 1;
+            omega += 3U * j + 1U;
             ++j;
             sign = -sign;
         }
@@ -53,45 +63,42 @@ void EnumPartitions2(int m)
 
 int main(void)
 {
-    int i, j;
-    int M = 0;
+    size_t i;
+    unsigned int j;
+    size_t M = 0U;
 
     EnumPartitions2(MAX_INTEGER);
 
-    printf("n  M  q(M) GP(n) P(n)   D(n,M)   ");
-    for (i = 0; i < 12; ++i)
-    {
-        printf("%2d ", GPN[i]);
+    printf(" n  M q(M) GP(n)    P(n)     D(n,M)  ");
+    for (i = 0U; i < 12U; ++i) {
+        printf("%2lu ", GPN[i]);
     }
+    puts("\n-------------------------------------"
+         "-----------------------------------");
 
-    puts("\n------------------------------------"
-         "------------------------------------");
+    for (j = 1U; j <= MAX_INTEGER; ++j) {
+        unsigned long long int res = 1ULL;
+        unsigned long int prod[16];
+        size_t k = 0U;
 
-    for (j = 1; j < MAX_INTEGER; ++j)
-    {
-        unsigned long int r, res = 1L;
-        unsigned long prod[16];
-        int k = 0;
-
-        if (j == GPN[M +1])
-        {
+        if ((M + 1U) < MAX_GPN && (unsigned long int)j == GPN[M + 1U]) {
             ++M;
         }
 
-        printf("%2d %2d %2d %5u %7lu ", j, M+1, GPN[M], GP[j], P[j]);
-        for (i = 0; i <= M; ++i)
-        {
-            r = (unsigned long)(j / GPN[i]) + 1L;
+        printf("%2u %2zu  %2lu %5u %7lu ", j, M + 1U, GPN[M], GP[j], P[j]);
+        for (i = 0U; i <= M; ++i) {
+            unsigned long int r = ((unsigned long int)j / GPN[i]) + 1UL;
             prod[k++] = r;
-            res *= r;
+            res *= (unsigned long long int)r;
         }
 
-        printf("%10lu ", res);
-
-        for (i = 0; i < k; ++i)
-        {
-            printf("%2d ", prod[i]);
+        printf("%10llu ", res);
+        for (i = 0U; i < k; ++i) {
+            printf("%2lu ", prod[i]);
         }
         puts("");
     }
+
+    return EXIT_SUCCESS;
 }
+/* EOF: gpn_part.c */
