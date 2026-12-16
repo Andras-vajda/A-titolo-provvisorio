@@ -2,43 +2,43 @@
 /*
  * STSC_LUT.c - Cyclic Steiner Triple System Generator (LUT-based)
  *
- * DESCRIZIONE: 
- *   Generatore di Sistemi Tripli di Steiner Ciclici (STSC)
- *   esempio basato su LUT precalcolata con terne di Heffter-Peltesohn.
- *   Supporta tutti i valori di v a due cifre e il caso base v = 7.
- *   Unica eccezione nota: non esiste un STS ciclico per v = 9.
+ * DESCRIZIONE:
+ * Generatore di Sistemi Tripli di Steiner Ciclici (STSC)
+ * esempio basato su LUT precalcolata con terne di Heffter-Peltesohn.
+ * Supporta tutti i valori di v a due cifre e il caso base v = 7.
+ * Unica eccezione nota: non esiste un STS ciclico per v = 9.
  *
  * DESCRIPTION:
- *   Generator of cyclic Steiner Triple Systems (C-STS) using the 
- *   Heffter-Peltesohn method with precomputed difference triples
- *   stored in lookup tables.
- *   Supports orders v where v = 1 or 3 (mod 6), v > 6.
- *   There notoriously exists no C-STS of order 9.
+ * Generator of cyclic Steiner Triple Systems (C-STS) using the
+ * Heffter-Peltesohn method with precomputed difference triples
+ * stored in lookup tables.
+ * Supports orders v where v = 1 or 3 (mod 6), v > 6.
+ * There notoriously exists no C-STS of order 9.
  *
  * METRICS:
- *   - Lines of Code (LOC)..................: 193
- *   - Source Lines of Code (SLOC)..........: 143
- *   - Comment Lines (CLOC).................: 36
- *   - Comment to Code Ratio (CCR)..........: 0.25
- *   - Cyclomatic Complexity (CC)...........: 18
- *   - Function Count.......................: 5
- *   - Average Function Length..............: 29 SLOC
- *   - Halstead Volume......................: 3814.2
- *   - Halstead Difficulty..................: 42.3
- *   - Maintenance Index....................: 61.7
+ * - Lines of Code (LOC)..................: 193
+ * - Source Lines of Code (SLOC)..........: 143
+ * - Comment Lines (CLOC).................: 36
+ * - Comment to Code Ratio (CCR)..........: 0.25
+ * - Cyclomatic Complexity (CC)...........: 18
+ * - Function Count.......................: 5
+ * - Average Function Length..............: 29 SLOC
+ * - Halstead Volume......................: 3814.2
+ * - Halstead Difficulty..................: 42.3
+ * - Maintenance Index....................: 61.7
  *
  * REFERENCES:
- *   [1] Peltesohn, R. (1939). "Eine Loesung der beiden Heffterschen Differenzenprobleme."
- *       Compositio Mathematica, 6, 251-257.
- *       URL: http://www.numdam.org/item/CM_1939__6__251_0/
- *   [2] Lindner, C.C., & Rodger, C.A. (2008). "Design Theory (2nd Edition)."
- *       Chapman & Hall/CRC. ISBN: 978-1420082968.
+ * [1] Peltesohn, R. (1939). "Eine Loesung der beiden Heffterschen Differenzenprobleme."
+ *     Compositio Mathematica, 6, 251-257.
+ *     URL: http://www.numdam.org/item/CM_1939__6__251_0/
+ * [2] Lindner, C.C., & Rodger, C.A. (2008). "Design Theory (2nd Edition)."
+ *     Chapman & Hall/CRC. ISBN: 978-1420082968.
  *
  * AUTHOR: M.A.W. 1968
  *
  * COMPILING:
- *   Visual Studio: cl /W4 /TC /O2 STSC_LUT.c
- *   GCC: gcc -Wall -std=c99 -O2 STSC_LUT.c -o STSC_LUT
+ * Visual Studio: cl /W4 /TC /O2 STSC_LUT.c
+ * GCC: gcc -Wall -std=c99 -O2 STSC_LUT.c -o STSC_LUT
  *
  * LICENSE: MIT License
  * Copyright (C) 2000-2025 M.A.W. 1968
@@ -75,11 +75,11 @@ int calcola_numero_terne(int v) {
 /*****************************************************************************/
 unsigned int LUT_search(unsigned int v) {
     size_t left = 0, right = MAX_LUT;
-    
+
     while (left < right) {
         size_t mid = (left + right) / 2;
         if (LUT[mid][0] == v) {
-            return mid;
+            return (unsigned int)mid;
         } else if (LUT[mid][0] < v) {
             left = mid + 1;
         } else {
@@ -104,9 +104,9 @@ unsigned int LUT_search(unsigned int v) {
 /*****************************************************************************/
 unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
     unsigned int idx = 0; /* Counter for total triples generated */
-    unsigned int ct  = 1; /* Counter for difference triples and base triples */
-    unsigned int idx_LUT = LUT_search(v);
-    
+    unsigned int ct = 1;  /* Counter for difference triples and base triples */
+    unsigned int idx_LUT = (v > 0) ? LUT_search((unsigned int)v) : INFTY;
+
     if (!STS_triples || idx_LUT == INFTY) {
         printf("Errore: v = %d non incluso nella LUT.\n", v);
         return 0;
@@ -117,7 +117,7 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
     /* Phase 1: Generate triples from base triples derived from difference triples */
     for (size_t bi = 0; bi < num_triples; bi++) {
         unsigned int base[3];
-        
+
         /* Read the difference triple */
         unsigned int x = TERNE_PELTESOHN[idx_LUT][bi].a;
         unsigned int y = TERNE_PELTESOHN[idx_LUT][bi].b;
@@ -126,21 +126,21 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
         /* Derive the base triple from the difference triple */
         base[0] = 0;
         base[1] = x;
-        base[2] = MOD(x + y, v);
-        
+        base[2] = MOD(x + y, (unsigned int)v);
+
         /* Display the base triple for informational purposes */
-        printf("%2u. Differenza: (%2u, %2u, %2u) -> Base %zu: (%2u, %2u, %2u)\n", 
+        printf("%2u. Differenza: (%2u, %2u, %2u) -> Base %zu: (%2u, %2u, %2u)\n",
                ct++, x, y, z, bi + 1, base[0], base[1], base[2]);
 
         /* Generate all cyclic shifts of the base triple */
-        for (size_t i = 0; i < (size_t)v; i++) {
+        for (unsigned int i = 0; i < (unsigned int)v; i++) {
             /* Store the generated triple */
-            STS_triples[idx].a = MOD(base[0] + i, v);
-            STS_triples[idx].b = MOD(base[1] + i, v);
-            STS_triples[idx].c = MOD(base[2] + i, v);
-            
+            STS_triples[idx].a = MOD(base[0] + i, (unsigned int)v);
+            STS_triples[idx].b = MOD(base[1] + i, (unsigned int)v);
+            STS_triples[idx].c = MOD(base[2] + i, (unsigned int)v);
+
             /* Display the generated triple */
-            printf("  %4zu: (%2u, %2u, %2u)\n", i + 1, 
+            printf("  %4u: (%2u, %2u, %2u)\n", i + 1,
                    STS_triples[idx].a, STS_triples[idx].b, STS_triples[idx].c);
 
             idx++;
@@ -149,9 +149,9 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
 
     /* Phase 2: Add "short orbit" triples for v = 3 (mod 6) */
     if (v % 6 == 3) {
-        unsigned int n = (v - 3) / 6;
+        unsigned int n = ((unsigned int)v - 3U) / 6U;
         unsigned int base_short[3];
-        
+
         base_short[0] = 0;
         base_short[1] = 2 * n + 1;
         base_short[2] = 4 * n + 2;
@@ -159,14 +159,14 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
         printf("%2u. Base short orbit: (%2u, %2u, %2u)\n", ct++, base_short[0], base_short[1], base_short[2]);
 
         /* Generate 2n+1 cyclic shifts of the short orbit base triple */
-        for (size_t i = 0; i <= 2 * n; i++) {
+        for (unsigned int i = 0; i <= 2 * n; i++) {
             /* Store the generated triple */
-            STS_triples[idx].a = MOD(base_short[0] + i, v);
-            STS_triples[idx].b = MOD(base_short[1] + i, v);
-            STS_triples[idx].c = MOD(base_short[2] + i, v);
-            
+            STS_triples[idx].a = MOD(base_short[0] + i, (unsigned int)v);
+            STS_triples[idx].b = MOD(base_short[1] + i, (unsigned int)v);
+            STS_triples[idx].c = MOD(base_short[2] + i, (unsigned int)v);
+
             /* Display the generated triple */
-            printf("  %4zu: (%2u, %2u, %2u)\n", i + 1, 
+            printf("  %4u: (%2u, %2u, %2u)\n", i + 1,
                    STS_triples[idx].a, STS_triples[idx].b, STS_triples[idx].c);
 
             idx++;
@@ -191,10 +191,10 @@ unsigned int genera_STS_ciclico(int v, Terna_t STS_triples[]) {
 /*****************************************************************************/
 bool genera_e_verifica_IM(Terna_t terne[], int num_terne, int v) {
     unsigned char IM[MAX_TERNE][MAX_V] = {0};
-    if (!terne || v < 3 || v > MAX_V || num_terne > MAX_TERNE ||
+    if (!terne || v < 3 || v > MAX_V || num_terne < 0 || num_terne > MAX_TERNE ||
         (v % 6 != 1 && v % 6 != 3) ||
         num_terne != calcola_numero_terne(v)) return false;
-    int r = (v - 1) / 2;  /* Each element must appear in exactly r triples */
+    int r = (v - 1) / 2; /* Each element must appear in exactly r triples */
 
     /* Fill the incidence matrix */
     for (int i = 0; i < num_terne; i++) {
@@ -242,7 +242,7 @@ bool genera_e_verifica_IM(Terna_t terne[], int num_terne, int v) {
  * The function continues in a loop until the user enters 1 to exit.
  */
 /*****************************************************************************/
-int main() {
+int main(void) {
     int v;
     Terna_t terne[MAX_TERNE];
 
@@ -282,19 +282,19 @@ int main() {
             printf("Dimensione non valida. v deve essere congruo a 1 o 3 modulo 6.\n");
             continue;
         }
-        
+
         if (9 == v) {
             printf("Non esiste un STS(9) ciclico. Riprova.\n");
             continue;
         }
 
         printf("\nCalcolo per STS(%d)...\n", v);
-        int num_terne = genera_STS_ciclico(v, terne);
+        int num_terne = (int)genera_STS_ciclico(v, terne);
 
         if (num_terne) {
             printf("Numero atteso di terne.....: %d\n", calcola_numero_terne(v));
             printf("Totale terne generate......: %d\n", num_terne);
-    
+
             /* For demonstration purposes */
             if (genera_e_verifica_IM(terne, num_terne, v)) {
                 printf("Matrice di incidenza (IM) verificata: margini corretti.\n");

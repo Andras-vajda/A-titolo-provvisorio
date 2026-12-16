@@ -1,43 +1,43 @@
-/********************************************************************************/
+/*******************************************************************************/
 /*
 ** Progetto: STSC_gen.exe
 **
 ** Scopo: generazione di STS ciclici (STSC) con metodo Heffter-Peltesohn
-**        tramite la libreria STSC.lib.
+** tramite la libreria STSC.lib.
 **
 ** Nome del modulo: STSC_UI.c
 ** Scopo:
-**   - Implementa l'interfaccia utente.
-**   - Gestisce l'input da tastiera e la validazione dei dati.
-**   - Fornisce funzioni per richiedere conferme (`get_flag()`) e input numerici (`Prompt_user()`).
+** - Implementa l'interfaccia utente.
+** - Gestisce l'input da tastiera e la validazione dei dati.
+** - Fornisce funzioni per richiedere conferme (`get_flag()`) e input numerici (`Prompt_user()`).
 **
 ** Funzioni definite:
-**   - bool get_flag(const char *prompt, const bool deflt);
-**   - bool Prompt_user(void);
-**   - void usage(char *fn);
+** - bool get_flag(const char *prompt, const bool deflt);
+** - bool Prompt_user(void);
+** - void usage(char *fn);
 **
 ** Licenza: MIT License
 ** Copyright (C) 2000-2025 M.A.W. 1968
 */
-/********************************************************************************/
+/*******************************************************************************/
 
 #include "STSC_gen.h"
 
-/********************************************************************************/
+/*******************************************************************************/
 /*
 ** get_flag()
 **
 ** Scopo:
-**   - Richiede all'utente un input booleano (`S/N`).
+** - Richiede all'utente un input booleano (`S/N`).
 **
 ** Parametri:
-**   - prompt (const char *) : Messaggio di richiesta input.
-**   - deflt (bool)          : Valore predefinito se non viene fornito input.
+** - prompt (const char *) : Messaggio di richiesta input.
+** - deflt (bool) : Valore predefinito se non viene fornito input.
 **
 ** Valore restituito:
-**   - bool: `true` per 'S', `false` per 'N'.
+** - bool: `true` per 'S', `false` per 'N'.
 */
-/********************************************************************************/
+/*******************************************************************************/
 bool get_flag(const char* prompt, const bool deflt) {
     char input[100];
     bool retval;
@@ -49,7 +49,7 @@ bool get_flag(const char* prompt, const bool deflt) {
         }
 
         // Rimuove il newline dall'input
-        input[strcspn(input, "\n")] = '\0';
+        input[strcspn(input, "\r\n")] = '\0';
 
         // Gestione caso di invio vuoto
         if (strlen(input) == 0) {
@@ -74,20 +74,20 @@ bool get_flag(const char* prompt, const bool deflt) {
     return retval;
 }
 
-/********************************************************************************/
+/*******************************************************************************/
 /*
 ** prompt_user()
 **
 ** Scopo:
-**   - Richiede un valore di `v` all'utente e lo convalida.
+** - Richiede un valore di `v` all'utente e lo convalida.
 **
 ** Parametri:
-**   - Nessuno.
+** - Nessuno.
 **
 ** Valore restituito:
-**   - bool: `true` se il valore è valido, `false` in caso di errore.
+** - bool: `true` se il valore e' valido, `false` in caso di errore.
 */
-/********************************************************************************/
+/*******************************************************************************/
 bool prompt_user(void) {
     char input[100];
     while (true) {
@@ -98,7 +98,7 @@ bool prompt_user(void) {
         }
 
         // Rimuove il newline dall'input
-        input[strcspn(input, "\n")] = '\0';
+        input[strcspn(input, "\r\n")] = '\0';
 
         // Enter -> default
         if (strlen(input) == 0) {
@@ -106,7 +106,7 @@ bool prompt_user(void) {
         }
 
         size_t v_temp = 0;
-        if (strlen(input) > 3 || strspn(input,"0123456789") != strlen(input) ||
+        if (strlen(input) > 3 || strspn(input, "0123456789") != strlen(input) ||
             sscanf(input, "%zu", &v_temp) != 1) {
             fprintf(stderr, "## Input non valido. Riprova.\n");
             continue;
@@ -144,24 +144,24 @@ bool prompt_user(void) {
         sysparms.save_flg = get_flag("Vuoi salvare il STS(v) su file (S/s o N/n)?.......................: ", false);
 
         // Tutti i parametri convalidati
-        printf("**** Parametri configurati:\n**  v = %zu\n"
-            "**  print_flg = %s\n**  diff_flg  = %s\n"
-            "**  save_flg  = %s\n\n",
-            sysparms.v, sysparms.print_flg ? "SI" : "NO",
-            sysparms.diff_flg ? "SI" : "NO", sysparms.save_flg ? "SI" : "NO");
+        printf("**** Parametri configurati:\n** v = %zu\n"
+               "** print_flg = %s\n** diff_flg = %s\n"
+               "** save_flg = %s\n\n",
+               sysparms.v, sysparms.print_flg ? "SI" : "NO",
+               sysparms.diff_flg ? "SI" : "NO", sysparms.save_flg ? "SI" : "NO");
 
         return true;
     }
 }
 
 void usage(char *fn) {
- 
+
     fprintf(stderr, "Uso: %s [/help | /test | /interactive | /batch <min> <max>]\n"
-        "  /help              : Mostra la presente schermata.\n"
-        "  /test              : Esegue i test automatici.\n"
-        "  /interactive       : Genera STS interattivamente.\n"
-        "  /batch <min> <max> : Genera STS per l'intervallo specificato,\n"
-        "                       usando solo valori validi per v della forma\n"
-        "                       6n+1 oppure 6n+3, compresi tra %u e %u.\n\n", fn, MIN_V, MAX_V);
+                    "  /help              : Mostra la presente schermata.\n"
+                    "  /test              : Esegue i test automatici.\n"
+                    "  /interactive       : Genera STS interattivamente.\n"
+                    "  /batch <min> <max> : Genera STS per l'intervallo specificato,\n"
+                    "                       usando solo valori validi per v della forma\n"
+                    "                       6n+1 oppure 6n+3, compresi tra %u e %u.\n\n", fn, MIN_V, MAX_V);
 }
 /** EOF: STSC_UI.c **/
