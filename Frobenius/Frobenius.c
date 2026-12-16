@@ -5,8 +5,8 @@
  * ==============================================================
  *
  * @author: M.A.W. 1968
- * @version: 1.1.0
- * @date: 2026-12-13
+ * @version: 1.2.0
+ * @date: 2026-12-16
  */
 
 #include <stdio.h>
@@ -59,12 +59,18 @@ FrobInt32_t frobenius_n2(FrobUint32_t a, FrobUint32_t b) {
     if (a == 1U || b == 1U) {
         return -1;
     }
-    return (FrobInt32_t)(((FrobUint64_t)a * b) - a - b);
+    FrobUint64_t res = ((FrobUint64_t)a * b) - a - b;
+    if (res > (FrobUint64_t)INT32_MAX) {
+        fprintf(stderr, "Errore: Overflow del risultato (fuori int32_t)\n");
+        return -1;
+    }
+    return (FrobInt32_t)res;
 }
 
 /**
  * Implementazione dell'algoritmo di rilassamento sulle classi di resto
- * modulo a_1 (variante iterativa del metodo di Boecker-Liptak).
+ * modulo a_1 (punto fisso nel semianello tropicale min-plus, variante
+ * iterativa del metodo di Boecker-Liptak).
  */
 FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_coins) {
     FrobUint32_t i;
@@ -77,14 +83,10 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
         fprintf(stderr, "Errore: Serve un array di almeno 2 monete\n");
         return -1;
     }
-    if (gcd_array(coins, num_coins) != 1U) {
-        fprintf(stderr, "Errore: Le monete devono essere globalmente coprime (MCD=1)\n");
-        return -1;
-    }
 
-    /* Trova la moneta piu' piccola (a = a_1) */
+    /* Verifica positivita' di tutte le monete e trova il minimo (a = a_1) */
     a = coins[0];
-    for (i = 1U; i < num_coins; i++) {
+    for (i = 0U; i < num_coins; i++) {
         if (coins[i] == 0U) {
             fprintf(stderr, "Errore: Tutte le monete devono essere positive\n");
             return -1;
@@ -93,12 +95,16 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
             a = coins[i];
         }
     }
+    if (gcd_array(coins, num_coins) != 1U) {
+        fprintf(stderr, "Errore: Le monete devono essere globalmente coprime (MCD=1)\n");
+        return -1;
+    }
     if (a == 1U) {
         return -1;
     }
 
     /* Alloca e inizializza la tabella dei minimi rappresentabili mod a */
-    FrobUint64_t* states = (FrobUint64_t*)malloc(a * sizeof(FrobUint64_t));
+    FrobUint64_t* states = (FrobUint64_t*)malloc((size_t)a * sizeof(FrobUint64_t));
     if (states == NULL) {
         fprintf(stderr, "Errore: Fallita allocazione memoria\n");
         return -1;
@@ -109,7 +115,7 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
     }
     states[0] = 0U; /* La classe di resto 0 ha minimo rappresentabile 0 */
 
-    /* Rilassamento fino a punto fisso (al piu' a-1 passaggi) */
+    /* Rilassamento fino a punto fisso (chiusura di Kleene min-plus) */
     while (modified) {
         modified = false;
         for (c = 0U; c < num_coins; c++) {
@@ -139,6 +145,10 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
     }
 
     free(states);
+    if (max_val - a > (FrobUint64_t)INT32_MAX) {
+        fprintf(stderr, "Errore: Overflow del risultato (fuori int32_t)\n");
+        return -1;
+    }
     return (FrobInt32_t)(max_val - a);
 }
 
