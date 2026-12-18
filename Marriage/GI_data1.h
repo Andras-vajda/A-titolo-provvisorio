@@ -1,5 +1,5 @@
-#ifndef __EGS_DATA1_H__
-#define __EGS_DATA1_H__
+#ifndef GI_DATA1_H
+#define GI_DATA1_H
 
 #define PROBLEM_SIZE 8
 
