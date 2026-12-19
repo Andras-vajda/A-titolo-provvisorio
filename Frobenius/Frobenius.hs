@@ -60,9 +60,9 @@ data Algorithm
   | Symbolic    -- ^ Calcolo via insieme di Apery Ap(S, a_1)
   deriving (Show, Eq)
 
--- | Normalizza l'input: mantiene interi positivi, ordina e deduplica.
+-- | Normalizza l'input: richiede interi positivi, ordina e deduplica.
 normalizeCoins :: [Integer] -> [Integer]
-normalizeCoins = nub . sort . filter (> 0)
+normalizeCoins xs = if any (<= 0) xs then error "Moneta non positiva" else nub (sort xs)
 
 -- | Verifica la coprimalita' globale (MCD = 1) di una lista non vuota.
 coprimeCoins :: [Integer] -> Bool
@@ -195,6 +195,7 @@ frobeniusSieve coins =
       | otherwise             -> findLargestNonRepresentable cs (guaranteedBound cs)
   where
     findLargestNonRepresentable cs limit
+      | limit >= toInteger (maxBound :: Int) = error "Indice fuori scala"
       | limit < 10000 = findWithBoolArray cs (fromInteger limit)
       | otherwise     = findWithBitVector cs (fromInteger limit)
 
@@ -205,7 +206,7 @@ frobeniusSieve coins =
           arr = runST $ do
             a <- newArray (0, limitInt) False :: ST s (STUArray s Int Bool)
             writeArray a 0 True
-            forM_ cs $ \coin -> do
+            forM_ (filter (<= toInteger limitInt) cs) $ \coin -> do
               let cVal = fromInteger coin
               forM_ [cVal .. limitInt] $ \j -> do
                 prevOk <- readArray a (j - cVal)
@@ -221,7 +222,7 @@ frobeniusSieve coins =
       let nWords = (limitInt `div` 8) + 1
       bitArr <- newArray (0, nWords - 1) (0 :: Word8) :: ST s (STUArray s Int Word8)
       setBitAt bitArr 0
-      forM_ cs $ \coin -> do
+      forM_ (filter (<= toInteger limitInt) cs) $ \coin -> do
         let cVal = fromInteger coin
         forM_ [cVal .. limitInt] $ \j -> do
           prevOk <- testBitAt bitArr (j - cVal)
@@ -321,9 +322,12 @@ testKnownCases = do
                ++ " (genere=" ++ show (semigroupGenus coins)
                ++ ", simm=" ++ show (isSymmetricSemigroup coins) ++ ")"
                ++ if ok then " [OK]" else " [ERRORE: atteso " ++ show expected ++ "]"
+    unless ok $ error "Test di Frobenius fallito"
   where
     cases =
-      [ ([2, 3], 1)
+      [ ([4, 6, 9], 11)
+      , ([101, 102, 103], 5049)
+      , ([2, 3], 1)
       , ([3, 5], 7)
       , ([7, 11], 59)
       , ([3, 5, 7], 4)

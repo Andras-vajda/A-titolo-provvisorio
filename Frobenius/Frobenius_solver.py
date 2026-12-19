@@ -86,10 +86,10 @@ class FrobeniusSolver:
 
     def case_n2(self, a: int, b: int) -> int:
         """Formula chiusa di Sylvester per n = 2: g(a, b) = a*b - a - b."""
-        if a <= 0 or b <= 0:
-            raise ValueError("Le monete devono essere positive")
-        if a > b:
-            a, b = b, a
+        norm = self._normalize_coins([a, b])
+        a, b = norm[0], norm[-1]
+        # Operandi Python int anche per ingressi NumPy.
+
         if math.gcd(a, b) != 1:
             raise ValueError(f"Le monete {a} e {b} non sono coprime (MCD={math.gcd(a, b)})")
         if a == 1:
@@ -211,8 +211,10 @@ class FrobeniusSolver:
                     reachable[j] = True
 
         # Scansione dall'alto verso il basso per il massimo buco
-        gaps = np.flatnonzero(~reachable)
-        return int(gaps[-1]) if gaps.size > 0 else -1
+        for j in range(bound, 0, -1):
+            if not reachable[j]:
+                return j
+        return -1
 
     def semigroup_invariants(self, coins: List[int]) -> Dict[str, Any]:
         """
@@ -347,6 +349,7 @@ if __name__ == "__main__":
     parser.add_argument("-v", "--verbose", action="store_true", help="Output dettagliato")
     parser.add_argument("-b", "--benchmark", action="store_true", help="Esegui benchmark")
     parser.add_argument("-t", "--test", action="store_true", help="Esegui suite di test")
+    parser.add_argument("coins", nargs="*", type=int)
     args = parser.parse_args()
 
     solver = FrobeniusSolver(verbose=args.verbose)
@@ -355,6 +358,15 @@ if __name__ == "__main__":
     if args.test:
         if not run_tests(solver):
             raise SystemExit(1)
+
+    if args.coins:
+        try:
+            print(f"g({args.coins}) = {solver.solve(args.coins)}")
+            if args.benchmark:
+                print(solver.benchmark(args.coins))
+        except ValueError as exc:
+            parser.error(str(exc))
+        raise SystemExit(0)
 
     for sample in ([3, 5, 7], [6, 9, 20], [31, 41, 59, 26, 53], [101, 103, 107, 109]):
         inv = solver.semigroup_invariants(sample)

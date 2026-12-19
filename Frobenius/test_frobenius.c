@@ -35,6 +35,12 @@ int run_tests(void) {
 
     /* Casi di test (copre test_cases.txt + casi limite e avversariali) */
     const TestCase test_cases[] = {
+        {{2U, 2147483649U}, 2U, INT32_MAX, "Limite incluso int32_t"},
+        {{2U, 2147483651U}, 2U, -1, "Overflow formula"},
+        {{2U, UINT32_MAX, 4U}, 3U, -1, "Overflow rilassamento"},
+        {{UINT32_MAX, UINT32_MAX-1U, UINT32_MAX-2U}, 3U, -1, "Fuori scala"},
+        {{9U, 6U, 4U, 6U}, 4U, 11, "Duplicati e MCD globale"},
+        {{1U, 0U, 5U}, 3U, -1, "Zero dopo unita'"},
         /* Casi con due monete - formula chiusa */
         {{2U, 3U}, 2U, 1, "Caso minimo n=2: [2,3]"},
         {{3U, 5U}, 2U, 7, "Caso base n=2: [3,5]"},

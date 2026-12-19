@@ -336,8 +336,12 @@ fn main() {
 
     let numeric_args: Vec<BigInt> = args
         .iter()
-        .filter(|a| !a.starts_with('-'))
-        .filter_map(|a| a.parse::<BigInt>().ok())
+        .filter(|a| !matches!(a.as_str(), "-t" | "--test" | "-v" |
+                              "--verbose" | "-b" | "--benchmark"))
+        .map(|a| a.parse::<BigInt>().unwrap_or_else(|_| {
+            eprintln!("Argomento non valido: {}", a);
+            std::process::exit(2)
+        }))
         .collect();
 
     let samples: Vec<Vec<BigInt>> = if !numeric_args.is_empty() {
@@ -362,12 +366,12 @@ fn main() {
                     "g({:?}) = {} | Round-Robin: {:?} | Crivello: {:?}",
                     coins, g, dt_rr, dt_sv
                 ),
-                Err(e) => eprintln!("Errore: {}", e),
+                Err(e) => { eprintln!("Errore: {}", e); std::process::exit(1) },
             }
         } else {
             match solver.solve(&coins) {
                 Ok(g) => println!("g({:?}) = {}", coins, g),
-                Err(e) => eprintln!("Errore: {}", e),
+                Err(e) => { eprintln!("Errore: {}", e); std::process::exit(1) },
             }
         }
     }

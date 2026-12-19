@@ -10,7 +10,10 @@ num-bigint = "0.4"
 num-integer = "0.1"
 num-traits = "0.2"
 bitvec = "1.0.1"
-num_cpus = "1.15.0"
+
+[[bin]]
+name = "frobenius_num"
+path = "Frobenius_num.rs"
 
 [profile.release]
 opt-level = 3

@@ -103,6 +103,13 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
         return -1;
     }
 
+    /* g >= a - 1. Verifica anche il prodotto per malloc su Win32. */
+    if (a - 1U > (FrobUint32_t)INT32_MAX ||
+        SIZE_MAX / a < sizeof(FrobUint64_t)) {
+        fprintf(stderr, "Errore: risultato o tabella fuori scala\n");
+        return -1;
+    }
+
     /* Alloca e inizializza la tabella dei minimi rappresentabili mod a */
     FrobUint64_t* states = (FrobUint64_t*)malloc((size_t)a * sizeof(FrobUint64_t));
     if (states == NULL) {
@@ -127,7 +134,8 @@ FrobInt32_t frobenius_round_robin(const FrobUint32_t coins[], FrobUint32_t num_c
                 if (states[i] == UINT64_MAX) {
                     continue;
                 }
-                FrobUint32_t remainder = (i + (coin % a)) % a;
+                FrobUint32_t remainder =
+                    (FrobUint32_t)(((FrobUint64_t)i + coin) % a);
                 FrobUint64_t new_val = states[i] + coin;
                 if (new_val < states[remainder]) {
                     states[remainder] = new_val;
