@@ -41,7 +41,7 @@ Vuoi stampare le terne a video (s/n)?............... s
    3.004: [3, 8, 13] (SO)
    3.005: [4, 9, 14] (SO)
 Vuoi salvare le terne in un file CSV (s/n)?......... n
-## Matrice di incidenza (IM) verificata.............. STS valido.
+## Matrice di incidenza (IM) verificata.............. margini corretti.
 ## Matrice di copertura cartesiana (CIM) verificata.. Tutte le coppie coperte.
 Totale terne generate............................... 35
 Inserisci la dimensione v per STS (0 per terminare):

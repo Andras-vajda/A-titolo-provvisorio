@@ -8,10 +8,10 @@
 ** Compositio Mathematica, Vol. 6, pp. 251-257.
 ** URL: http://www.numdam.org/item/CM_1939__6__251_0/
 **
-** Lothar Heffter, 1899.
+** Lothar Heffter, 1897.
 ** "Uber Tripelsysteme".
-** Mathematische Annalen, Vol. 52, Issue 1, pp. 1-28.
-** DOI: 10.1007/BF01442634
+** Mathematische Annalen, Vol. 49, Issue 1, pp. 101-112.
+** DOI: 10.1007/BF01445363
 **
 ** Utilizzata per la creazione di sistemi tripli di Steiner ciclici di
 ** dimensione arbitraria tramite semplici trasformazioni aritmetiche

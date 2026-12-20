@@ -76,5 +76,5 @@ Calcolo per STS(21)...
      7: ( 6, 13, 20)
 Numero atteso di terne.....: 70
 Totale terne generate......: 70
-Matrice di incidenza (IM) verificata: STS valido.
+Matrice di incidenza (IM) verificata: margini corretti.
 Inserisci la dimensione v di un STS (1 per terminare):

@@ -34,7 +34,7 @@
 
 /* 
 ** Limiti per v. Il limite superiore e' del tutto arbitrario.
-** La libreria è precompilata per un massimo di 10000 terne differenza,
+** La libreria e' precompilata per un massimo di 10000 terne differenza,
 ** un valore decisamente esorbitante (non solo per un test).
 */
 #define MIN_V 7

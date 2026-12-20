@@ -29,7 +29,7 @@ Inserisci la dimensione v di un STS (1 per terminare): Calcolo per STS(13)...
     13: (12,  1,  6)
 Numero atteso di terne.....: 26
 Totale terne generate......: 26
-Matrice di incidenza (IM) verificata: STS valido.
+Matrice di incidenza (IM) verificata: margini corretti.
 Inserisci la dimensione v di un STS (1 per terminare): Inserisci un valore di v (1 per uscire, v = 6n+1 o 6n+3): Vuoi stampare a video (S/s o N/n)?......................: Vuoi salvare su file (S/s o N/n)?.......................: **** Parametri configurati:
 **  v = 13
 **  print_flg = SI

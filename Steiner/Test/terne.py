@@ -30,6 +30,10 @@ def verifica():
         assert not genera_e_verifica_CIM(t, 7)[1]
         assert not genera_e_verifica_IM(t, 7)[1]
     t = genera_STS_ciclico(7, False)
+    # Margini corretti, coppie ripetute e mancanti.
+    u = [(i, (i + 1) % 7, (i + 2) % 7) for i in range(7)]
+    assert genera_e_verifica_IM(u, 7)[1]
+    assert not genera_e_verifica_CIM(u, 7)[1]
     t[0] = t[1]
     assert not genera_e_verifica_CIM(t, 7)[1]
     print("Ordini Python:", len(ordini), "Terne:", len(attese))

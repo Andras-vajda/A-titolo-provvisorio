@@ -17,12 +17,20 @@ This file provides a complete, standalone implementation of the Steiner Triple S
 - Supports all valid orders v where v is congruent to 1 or 3 (mod 6), v >= 7, excluding v = 9
 - Generates Steiner Triple Systems up to v = 99
 - Uses the elegant Heffter-Peltesohn cyclic method
-- Provides functions to verify the correctness of generated systems
+- Checks the row and column sums of the incidence matrix
 
 ### Compilation
 
+From the C directory in a Visual Studio Native Tools Command Prompt
+
+```bat
+cl /nologo /TC /std:c17 /utf-8 /O2 STSC_LUT.c
+```
+
+With Clang or GCC
+
 ```bash
-gcc -std=c99 STSC_LUT.c -o stsc_lut
+clang -std=c99 STSC_LUT.c -o stsc_lut
 ```
 
 ### Usage
@@ -50,12 +58,18 @@ The executable supports several modes of operation:
 
 - **Interactive Mode**: Default mode that prompts the user for input
 - **Batch Mode**: Generates STS for a range of v values (e.g., `/batch 7 99`)
-- **Test Mode**: Runs tests to verify correctness (`/test`)
-- **Help Mode**: Displays usage instructions (`/?`)
+- **Test Mode**: Writes 13 CSV files for comparison with RefData (`/test`)
+- **Help Mode**: Displays usage instructions (`/help`)
 
 ## Building the Complete Application
 
 For the complete application with all features, it's recommended to use the Visual Studio solution provided in the `VS_Solution` directory. The solution properly links all dependencies and includes additional features like batch processing and verification.
+
+For the MSVC batch build, run `call batch\bldapp.bat` from the Steiner directory. From this C folder use Clang or replace clang with gcc.
+
+```sh
+clang -O2 -std=c99 -I../Include STSC.c STSC_gen.c STSC_mode.c STSC_UI.c -o STSC_gen
+```
 
 ## Dependencies
 
@@ -70,6 +84,6 @@ The implementation follows the Heffter-Peltesohn method described in the main ar
 2. Generate base triples from these difference triples
 3. Generate all v cyclic shifts of each base triple
 4. For v is congruent to 3 (mod 6), add a "short orbit" of additional triples
-5. Verify that every pair of elements appears in exactly one triple
+5. To verify pair multiplicities independently, run `Test/terne.py` on the C test output as documented in the root README.
 
-The computational complexity is O(v), making it extremely efficient compared to other methods, especially for large values of v.
+Generating one full orbit takes Theta(v) time. Emitting all v(v-1)/6 triples takes Theta(v^2) time. Checking the dense incidence matrix takes Theta(v^3) time. Correct margins alone do not prove the Steiner property.

@@ -21,15 +21,20 @@ This header file defines the core functions and data structures for the STS libr
 - `Convalida_v()`: Function to validate that a given v value satisfies the conditions for an STS
 - `Totale_terne_STS()`: Function to calculate the expected number of triples in an STS of order v
 
+The library accepts orders 7 through 59991 congruent to 1 or 3 modulo 6, except 9. The demo limits v to 999. The difference array is borrowed static storage. Copy it before another call to either generator. Serialize calls using the shared state.
+
 ### Usage Example
 
 ```c
 #include "STSC.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <inttypes.h>
 
-int main() {
+int main(void) {
     size_t v = 7;
     size_t b = Totale_terne_STS(v);
+    if (!b || b > SIZE_MAX / sizeof(Terna_t)) return 1;
     Terna_t *sts = (Terna_t*)malloc(b * sizeof(Terna_t));
     
     if (sts == NULL) {
@@ -44,12 +49,12 @@ int main() {
         
         // Use the generated STS
         for (size_t i = 0; i < b; i++) {
-            printf("%zu: (%u, %u, %u)\n", i + 1, sts[i].a, sts[i].b, sts[i].c);
+            printf("%zu: (%" PRIu32 ", %" PRIu32 ", %" PRIu32 ")\n", i + 1, sts[i].a, sts[i].b, sts[i].c);
         }
     }
     
     free(sts);
-    return 0;
+    return terne_generate == b ? 0 : 1;
 }
 ```
 

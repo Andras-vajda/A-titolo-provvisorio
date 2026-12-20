@@ -45,13 +45,14 @@ This file provides utilities for verifying the correctness of generated Steiner 
 from STSC_test import genera_e_verifica_IM, genera_e_verifica_CIM, salva_terne_csv
 
 # Generate an STS
-triples = [...] # Your STS triples
+from STSC_LUT import genera_STS_ciclico
+triples = genera_STS_ciclico(7, False)
 v = 7 # Order of your STS
 
 # Verify the STS using incidence matrix
 IM, valid_IM = genera_e_verifica_IM(triples, v)
 if valid_IM:
-    print("STS is valid according to incidence matrix check")
+    print("Incidence margins are correct")
 
 # Verify the STS using Cartesian coverage matrix
 CIM, valid_CIM = genera_e_verifica_CIM(triples, v)
@@ -102,4 +103,4 @@ The implementation follows the Heffter-Peltesohn method described in the main ar
 4. For v is congruent to 3 (mod 6), add a "short orbit" of additional triples
 5. Verify that every pair of elements appears in exactly one triple
 
-The use of NumPy for matrix operations significantly speeds up the verification process, making it feasible to verify even large systems in reasonable time.
+The dense incidence matrix uses Theta(v^3) cells. The pair coverage test uses Theta(v^2) cells. Use the latter to test pair uniqueness.
