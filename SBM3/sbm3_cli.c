@@ -208,7 +208,7 @@ int main(int argc, char *argv[])
         (void)fputs("Errore di enumerazione: overflow o stato non inizializzato.\n", stderr);
         return EXIT_FAILURE;
     }
-    if (output.io_error || (fflush(stdout) == EOF)) {
+    if (output.io_error || (fflush(stdout) == EOF) || ferror(stdout)) {
         (void)fputs("Errore di scrittura dei risultati.\n", stderr);
         return EXIT_FAILURE;
     }
@@ -226,10 +226,10 @@ int main(int argc, char *argv[])
         (void)fprintf(report, "emitted=%" PRIu64 "\n", output.emitted);
     }
     if ((begin != (clock_t)-1) && (end != (clock_t)-1) && (end >= begin)) {
-        (void)fprintf(report, "cpu_seconds=%.6f\n", (double)(end - begin) / (double)CLOCKS_PER_SEC);
+        (void)fprintf(report, "cpu_seconds=%.6f\n", ((double)end - (double)begin) / (double)CLOCKS_PER_SEC);
     }
     if (!state.finished) {
         (void)fputs("Scansione parziale: i contatori non sono il totale f(n).\n", report);
     }
-    return (fflush(report) == EOF) ? EXIT_FAILURE : EXIT_SUCCESS;
+    return ((fflush(report) == EOF) || ferror(report)) ? EXIT_FAILURE : EXIT_SUCCESS;
 }

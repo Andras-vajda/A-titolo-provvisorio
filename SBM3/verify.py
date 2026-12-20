@@ -4,6 +4,8 @@
 Uso: python verify.py [./sbm3 | sbm3.exe] [--slow]
 --slow aggiunge la scansione completa n=8 con il kernel ottimizzato.
 """
+from orbits import bases, completions
+from SBM3 import stanley_sbm3
 from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations, product
@@ -70,10 +72,10 @@ def main():
         return subprocess.run([binary, *map(str, arguments)], text=True,
                               capture_output=True, check=True)
 
-    for n in range(13):
-        check(stanley(n) == ordered_degree_dp(n), f"oracoli diversi a n={n}")
+    for n in range(17):
+        check(stanley_sbm3(n) == completions(n, 0, 0) == ordered_degree_dp(n), f"oracoli diversi a n={n}")
     check(stanley(11) <= 2**64-1 < stanley(12), "soglia uint64_t errata")
-    print("Stanley esatto = DP indipendente per n=0..12; soglia 11/12 confermata.")
+    print("Stanley esatto = DP indipendente per n=0..16; soglia 11/12 confermata.")
 
     for n in range(3, 8 + int(slow)):
         engines = [()] if n == 8 else [(), ("--reference",)]
@@ -82,6 +84,8 @@ def main():
             check(data["status"] == "complete", "risultato parziale inatteso")
             check(int(data["visited"]) == comb(comb(n, 3)+n-1, n), "candidati")
             check(int(data["matrices_counted"]) == stanley(n), "conteggio C")
+            check((int(data["bases_counted"]),
+                   int(data["simple_bases_counted"])) == bases(n), "orbite")
             check(int(data["simple_matrices_counted"]) ==
                   factorial(n)*int(data["simple_bases_counted"]), "peso semplice")
         print(f"C n={n}: f(n)={data['matrices_counted']}, basi={data['bases_counted']}, "

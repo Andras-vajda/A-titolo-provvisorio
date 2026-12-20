@@ -197,3 +197,18 @@ percorso in questa consegna è n=8, con 3 872 894 697 candidati.
 
 Codice distribuito con licenza MIT, in `LICENSE.txt`.
 Copyright (c) 1990–2026 M.A.W. 1968.
+
+## Riscontro del capitolo VII
+
+Dalla directory Stanley, con Python 3.9 o successivo, eseguire
+`python SBM3.py` per la tabella del capitolo e `python orbits.py` per
+riprodurre `counts.csv`. Il primo programma usa razionali esatti.
+Il secondo applica la media di Burnside e la media con segno alle
+permutazioni delle sole righe. Le colonne rimangono etichettate.
+Le colonne del CSV riportano ordine, basi valide, basi semplici e
+matrici ordinate. Il caso vuoto contribuisce una volta a ogni conteggio.
+
+Il comando `python verify.py sbm3.exe --slow` confronta anche le due
+medie con i contatori C fino a n=8. Per Clang su Linux usare
+`make clean && make CC=clang check`. I file dei tempi sono quelli
+originali, conservati per riscontrare i dati pubblicati.
