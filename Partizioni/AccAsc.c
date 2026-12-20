@@ -2,7 +2,7 @@
 ** AccAsc.c -- Generazione esaustiva delle partizioni di un intero positivo.
 ** Implementa AccelDesc (Zoghbi & Stojmenovic, 1994/1998) e
 ** AccelAsc (Kelleher & O'Sullivan, 2009/2014).
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>

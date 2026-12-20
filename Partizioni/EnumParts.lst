@@ -1,0 +1,129 @@
+PAGE
+PRINT "***************"
+PRINT "** EnumParts **"
+PRINT "***************"
+DIM part(32)
+DIM table'parts(33)
+total:=1
+REPEAT
+  INPUT "Immetti un valore (3-32): ": n
+UNTIL n>=3 AND n<=32 AND n=INT(n)
+num'parts(n)
+PRINT "P(",n,") = ",table'parts(n+1)
+acceldesc(n)
+accelasc(n)
+END "Fine lavoro."
+
+//*******************************
+//** Subroutines
+//*******************************
+PROC acceldesc(n)
+  // Algorithm AccelDesc (Zoghbi & Stojmenovic, 1994)
+  PRINT "AccelDesc(",n,")"
+  IF n<3 THEN
+    PRINT "n deve essere almeno 3"
+    RETURN
+  ENDIF
+  total:=1
+  FOR idx:=2 TO n DO
+    part(idx):=1
+  ENDFOR idx
+  i:=1
+  j:=1
+  part(1):=n
+  display'part(part(),1)
+  WHILE j<>0 DO
+    IF part(j)=2 THEN
+      i:+1
+      part(j):=1
+      j:-1
+    ELSE
+      part(j):-1
+      m:=part(j)
+      k:=i-j+1
+      WHILE k>=m DO
+        j:+1
+        part(j):=m
+        k:-m
+      ENDWHILE
+      IF k=0 THEN
+        i:=j
+      ELSE
+        i:=j+1
+        IF k>1 THEN
+          j:+1
+          part(j):=k
+        ENDIF
+      ENDIF
+    ENDIF
+    display'part(part(),i)
+  ENDWHILE
+ENDPROC acceldesc
+
+PROC accelasc(n)
+  // Algorithm AccelAsc (Kelleher & O'Sullivan, 2009/2014)
+  PRINT "AccelAsc(",n,")"
+  IF n<3 THEN
+    PRINT "n deve essere almeno 3"
+    RETURN
+  ENDIF
+  total:=1
+  i:=2
+  j:=n-1
+  part(1):=0
+  WHILE i<>1 DO
+    i:-1
+    k:=part(i)+1
+    WHILE 2*k<=j DO
+      part(i):=k
+      j:-k
+      i:+1
+    ENDWHILE
+    m:=i+1
+    WHILE k<=j DO
+      part(i):=k
+      part(m):=j
+      display'part(part(),m)
+      k:+1
+      j:-1
+    ENDWHILE
+    j:+k-1
+    part(i):=j+1
+    display'part(part(),i)
+  ENDWHILE
+ENDPROC accelasc
+
+PROC num'parts(m)
+  // Calcola la tabella P(0)..P(m) con offset 1-based
+  table'parts(1):=1
+  table'parts(2):=1
+  FOR i:=3 TO m+1 DO
+    sum:=0
+    sign:=1
+    omega:=2
+    j:=1
+    k:=1
+    WHILE omega<=i DO
+      omega2:=omega+j
+      sum:+sign*table'parts(i-omega+1)
+      IF omega2<=i THEN
+        sum:+sign*table'parts(i-omega2+1)
+      ENDIF
+      j:+1
+      k:+3
+      omega:+k
+      sign:=-sign
+    ENDWHILE
+    table'parts(i):=sum
+  ENDFOR i
+ENDPROC num'parts
+
+PROC display'part(a(),k)
+  PRINT USING "#####": total,
+  PRINT ":",
+  total:+1
+  FOR idx:=1 TO k DO
+    PRINT USING "###": a(idx),
+  ENDFOR idx
+  PRINT ""
+ENDPROC display'part

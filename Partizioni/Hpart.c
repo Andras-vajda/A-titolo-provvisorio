@@ -1,7 +1,7 @@
 /*
 ** Hpart.c -- Algoritmo H di Knuth (TAOCP Vol. 4A, sez. 7.2.1.4):
 ** genera tutte le partizioni di n in esattamente m parti con parte <= u.
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +14,7 @@ void GenParts(unsigned int n, unsigned int m, unsigned int u)
     unsigned int s, x;
     unsigned int a[MAX_PARTS];
 
-    if (m < 2U || (m + 1U) >= MAX_PARTS || n < m) {
+    if (m < 2U || m >= MAX_PARTS - 1U || n < m) {
         return;
     }
 

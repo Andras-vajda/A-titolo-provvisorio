@@ -1,7 +1,7 @@
 /*
 ** Malenfant.c -- Tabella comparativa di P(n) e dello spazio Dq(n, M)
 ** per la formula finita di Malenfant (1 <= n <= 50).
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>

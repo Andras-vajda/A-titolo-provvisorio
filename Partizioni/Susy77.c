@@ -2,14 +2,14 @@
 ** Susy77.c -- Risolve il 964o "Quesito con la Susi" ("La Settimana
 ** Enigmistica" n. 4577 del 12 dicembre 2019, 4513o concorso settimanale)
 ** ed enumera tutte le attribuzioni ammissibili ai simboli a, b, c.
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 
 #define MAX_PARTS 16U
-#define FMT_PERMS "\n   %02u: "
+#define FMT_PERMS "\n    %02u: "
 
 /* Totalizzatori: partizioni, partizioni semplici, assegnazioni su a-b-c */
 static unsigned int Cnt_parts, Cnt_unique, Cnt_perms;
@@ -36,7 +36,11 @@ static void Visit(const unsigned int a[], unsigned int m)
     }
 
     /* Per s = 19 (non multiplo di 3) non esistono partizioni j+j+j */
-    if (a[0] == a[1]) {
+    if (a[0] == a[2]) {
+        ++Cnt_perms;
+        printf(FMT_PERMS, Cnt_perms);
+        printf("a=%u b=%u c=%u ", a[0], a[1], a[2]);
+    } else if (a[0] == a[1]) {
         /* Partizione di tipo j+j+k, j > k */
         for (i = 0U; i < 3U; ++i) {
             ++Cnt_perms;
@@ -72,13 +76,14 @@ static void Visit(const unsigned int a[], unsigned int m)
 ** Genera tutte le partizioni di n in m parti con parte massima <= u.
 ** Basato sull'algoritmo H di Knuth (TAOCP Vol. 4A, sez. 7.2.1.4).
 */
+/* Visit e le sue permutazioni sono specifiche del quesito. */
 static void GenParts(unsigned int n, unsigned int m, unsigned int u)
 {
     size_t j;
     unsigned int s, x;
     unsigned int a[MAX_PARTS];
 
-    if (m < 2U || m >= MAX_PARTS || n < m) {
+    if (m != 3U || n < m) {
         return;
     }
 

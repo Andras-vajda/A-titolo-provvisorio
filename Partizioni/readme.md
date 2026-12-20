@@ -1,33 +1,41 @@
-# 📜 Algoritmi per le Partizioni - Implementazioni e Benchmark
+# A Titolo Provvisorio · C05 · Partizioni
 
-Questa cartella contiene una serie di algoritmi per la generazione e l'analisi delle **partizioni di numeri interi**, con particolare attenzione a metodi ottimizzati e a confronto di prestazioni.
+Sette eseguibili C99 indipendenti. Dalla directory di questo file, con
+Visual Studio 2022 e CMake, aprire il prompt per sviluppatori ed eseguire
 
-## 📂 Contenuto della Cartella
+    cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+    cmake --build build --config Release
+    ctest --test-dir build -C Release --output-on-failure
 
-### 🔹 Algoritmi di Generazione
+Per Clang o GCC, in una directory di build distinta
 
-- **AccAsc.c** – Implementa gli algoritmi di **Zoghbi & Stojmenovic** e **Kelleher & O'Sullivan** per la generazione di partizioni.
-- **Hpart.c** – Implementa l'algoritmo **H di Knuth**, che genera una partizione in esattamente *n* parti.
+    cmake -S . -B build-clang -DCMAKE_C_COMPILER=clang
+    cmake --build build-clang
+    ctest --test-dir build-clang --output-on-failure
 
-### 🔹 Tabelle e LUT
+Con Embarcadero Clang usare un progetto console C per sorgente, definendo
+TEST per Hpart.c. Occorre un runtime con stdbool.h, snprintf, %zu e %llu.
+Con i binari in una cartella comune si puo' eseguire direttamente
 
-- **gen\_GPN.c** – Generatore di **LUT (Lookup Table)** per i **numeri pentagonali generalizzati** (*GPN*), utilizzati per migliorare l'efficienza del metodo Malenfant.
-- **gpn\_table.h** – LUT pre-generata di **numeri pentagonali generalizzati** per l'implementazione del metodo Malenfant.
+    python verifica.py percorso_della_cartella
+    python riscontro.py
 
-### 🔹 Benchmark e Comparazioni
+Python 3.9+ senza -O e senza dipendenze esterne per i controlli.
+Il primo confronta le uscite effettive con enumerazioni e tabelle autonome.
+Il secondo verifica le identita' con Bareiss, somme multinomiali e ricorrenze.
+Il solo esempio numerico GPN.py richiede NumPy e SciPy.
 
-- **Malenfant.c** – Genera una **tabella comparativa** per valutare l’efficienza del metodo di Malenfant rispetto ad altre strategie.
+- AccAsc stampa entrambe le enumerazioni per 5, 12, 32. Conviene redirigere
+  l'uscita su file. Il vettore e' indicizzato da 1 e ammette n da 1 a 127.
+- Susy77 risolve il quesito 964. Hpart e' il generatore H generico
+  con 2 <= m <= 14, n >= m e limite superiore u.
+- IntPart stampa P(1)..P(22). Malenfant produce la tabella Dq fino a 50.
+- gen_GPN scrive sullo standard output un header con 204 valori positivi.
+  gpn_part usa gpn_table.h e confronta GP, P e Dq fino a 56.
+- partitions.py contiene il generatore ricorsivo. In J caricare parts.ijs
+  e valutare parts 6. EnumParts.lst e' un listato testuale COMAL 80.
 
-### 🔹 Extra e Curiosità
-
-- **Susy77.c** – Risolve il **964° "Quesito con la Susi"**, pubblicato su *La Settimana Enigmistica* N° 4577 del 12 dicembre 2019, in occasione del **4513° concorso settimanale**.
-
----
-
-## 📖 Licenza
-
-🆓 **Tutto il materiale qui contenuto è rilasciato con licenza MIT.**
-
-🚀 **Buono studio e buon coding!**
-
-
+I limiti delle tabelle fanno parte degli esempi. Non basta aumentare
+le dimensioni degli array per estenderne in sicurezza il dominio.
+Collaudo Linux GCC e Clang. Per Windows x64 verificata la sola generazione
+di oggetti con Clang. Da eseguire MSVC nativo, Embarcadero, J e COMAL 80.

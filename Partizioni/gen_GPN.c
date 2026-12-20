@@ -1,7 +1,7 @@
 /*
 ** gen_GPN.c -- Generatore della tabella statica gpn_table.h dei primi
 ** 204 numeri pentagonali generalizzati positivi (OEIS A001318).
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>

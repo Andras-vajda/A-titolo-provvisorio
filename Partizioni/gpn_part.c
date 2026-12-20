@@ -1,7 +1,7 @@
 /*
 ** gpn_part.c -- Confronto fra partizioni P(n), partizioni pentagonali
 ** GP(n) (OEIS A095699) e spazio di ricerca Dq(n, M) del metodo Malenfant.
-** Profilo: ISO C99 (MSVC, Clang/Borland, GCC), zero warning.
+** Profilo: ISO C99.
 */
 #include <stdio.h>
 #include <stdlib.h>
